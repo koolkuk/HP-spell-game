@@ -22,13 +22,13 @@
 
     .container {
       width: 100%;
-      max-width: 820px;
+      max-width: 1120px;
       padding: 16px;
     }
 
     h1 {
       text-align: center;
-      font-size: 1.65rem;
+      font-size: 1.75rem;
       margin: 0 0 14px 0;
       color: #f1c40f;
       text-shadow: 0 0 12px rgba(241, 196, 15, 0.5);
@@ -37,6 +37,8 @@
 
     /* 부모님 & 플레이어 설정 패널 */
     #setup-panel {
+      max-width: 820px;
+      margin: 0 auto;
       background: rgba(26, 30, 54, 0.94);
       border: 2px solid #b7950b;
       border-radius: 14px;
@@ -228,25 +230,27 @@
       flex: 0.65;
     }
 
-    /* 게임 화면 영역 */
+    /* 게임 화면 영역 (1.5배 확대) */
     #game-panel {
       display: none;
       flex-direction: column;
       align-items: center;
+      width: 100%;
     }
 
     .hud-bar {
       width: 100%;
+      max-width: 1080px;
       background: rgba(24, 28, 50, 0.95);
       border: 2px solid #b7950b;
       border-radius: 12px;
-      padding: 10px 16px;
-      margin-bottom: 10px;
+      padding: 12px 18px;
+      margin-bottom: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
     }
 
     .hud-left {
@@ -260,9 +264,9 @@
       background: #1f618d;
       color: #fff;
       border: 1px solid #5dade2;
-      padding: 5px 10px;
+      padding: 6px 12px;
       border-radius: 20px;
-      font-size: 0.85rem;
+      font-size: 0.95rem;
       font-weight: bold;
     }
 
@@ -270,9 +274,9 @@
       background: #7b241c;
       color: #f9e79f;
       border: 1px solid #f1c40f;
-      padding: 5px 12px;
+      padding: 6px 14px;
       border-radius: 20px;
-      font-size: 0.85rem;
+      font-size: 0.95rem;
       font-weight: bold;
     }
 
@@ -280,9 +284,9 @@
       background: #5b2c6f;
       color: #f9e79f;
       border: 1px solid #d7bde2;
-      padding: 5px 12px;
+      padding: 6px 14px;
       border-radius: 20px;
-      font-size: 0.85rem;
+      font-size: 0.95rem;
       font-weight: bold;
       transition: transform 0.15s;
     }
@@ -294,7 +298,7 @@
     }
 
     .meaning-box {
-      font-size: 1.35rem;
+      font-size: 1.55rem;
       font-weight: 800;
       color: #f4d03f;
       text-shadow: 0 0 8px rgba(244, 208, 63, 0.4);
@@ -302,17 +306,17 @@
 
     .slots-box {
       display: flex;
-      gap: 6px;
+      gap: 7px;
     }
 
     .letter-slot {
-      width: 32px;
-      height: 36px;
+      width: 36px;
+      height: 40px;
       border-bottom: 3px solid #7f8c8d;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.35rem;
+      font-size: 1.5rem;
       font-weight: 900;
       color: #ecf0f1;
       background: rgba(255, 255, 255, 0.06);
@@ -334,23 +338,24 @@
 
     canvas {
       width: 100%;
-      max-width: 800px;
+      max-width: 1080px;
       height: auto;
       background: #0d1226;
-      border: 2px solid #b7950b;
-      border-radius: 10px;
+      border: 3px solid #b7950b;
+      border-radius: 12px;
       display: block;
       touch-action: manipulation;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.75);
     }
 
     .controls-bar {
       width: 100%;
+      max-width: 1080px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 10px;
-      font-size: 0.88rem;
+      margin-top: 12px;
+      font-size: 0.95rem;
       color: #bdc3c7;
       flex-wrap: wrap;
       gap: 8px;
@@ -363,8 +368,8 @@
 
     .btn-small {
       flex: none;
-      padding: 7px 13px;
-      font-size: 0.85rem;
+      padding: 8px 14px;
+      font-size: 0.9rem;
       background: #2c3e50;
       color: #f4e8c1;
       border: 1px solid #7f8c8d;
@@ -372,6 +377,8 @@
 
     /* 클리어 모달 */
     #clear-panel {
+      max-width: 820px;
+      margin: 0 auto;
       display: none;
       background: rgba(24, 28, 50, 0.96);
       border: 2px solid #f1c40f;
@@ -484,7 +491,7 @@
     </div>
   </div>
 
-  <!-- 2. 실제 게임 화면 -->
+  <!-- 2. 실제 게임 화면 (1.5배 높이 480px) -->
   <div id="game-panel">
     <div class="hud-bar">
       <div class="hud-left">
@@ -496,7 +503,7 @@
       <div class="slots-box" id="slots-container"></div>
     </div>
 
-    <canvas id="gameCanvas" width="800" height="320"></canvas>
+    <canvas id="gameCanvas" width="900" height="480"></canvas>
 
     <div class="controls-bar">
       <span>점프: <strong>스페이스바 / 위쪽 화살표 / 화면 터치</strong> (3번째 점프는 <strong>빗자루 부스터 활공!</strong>)</span>
@@ -785,29 +792,29 @@
     document.getElementById('setup-panel').style.display = 'block';
   }
 
-  // --- 게임 엔진 ---
+  // --- 게임 엔진 (1.5배 확대 해상도: 900x480) ---
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
-  const GROUND_Y = 270;
+  const GROUND_Y = 415;
 
   let animId = null;
   let isRunning = false;
   let currentWordIdx = 0;
   let currentLetterIdx = 0;
   let magicScore = 0;
-  let wordStartScore = 0; // 단어 실패 시 해당 단어 시작 전 점수로 복원용
-  let gameSpeed = 4.3;
+  let wordStartScore = 0;
+  let gameSpeed = 4.6;
   let frameCount = 0;
   let feedbackBanner = { text: '', color: '#f1c40f', timer: 0 };
 
   const player = {
-    x: 72,
-    w: 52,
-    h: 62,
-    y: GROUND_Y - 62,
+    x: 86,
+    w: 64,
+    h: 76,
+    y: GROUND_Y - 76,
     vy: 0,
-    gravity: 0.62,
-    jumpPower: -12.0,
+    gravity: 0.65,
+    jumpPower: -13.2,
     jumpCount: 0,
     maxJumps: 3,
     onPlatform: false,
@@ -820,8 +827,8 @@
   let letters = [];
   let stars = [];
   let boosterParticles = [];
-  let starParticles = []; // 골든 스니치 획득 시 터지는 황금 별빛 파티클
-  let floatingScores = []; // 획득 점수 팝업 텍스트
+  let starParticles = [];
+  let floatingScores = [];
   let castleOffset = 0;
 
   let spawnCooldown = 0;
@@ -845,29 +852,29 @@
     floatingScores.push({
       x: popupX,
       y: popupY,
-      vy: -1.4,
+      vy: -1.6,
       text: labelText || `+${points}`,
-      life: 48,
-      maxLife: 48
+      life: 52,
+      maxLife: 52
     });
   }
 
   function emitStarBurst(x, y, isWordComplete = false) {
-    const count = isWordComplete ? 36 : 22;
+    const count = isWordComplete ? 40 : 24;
     const colors = ['#fff9c4', '#f1c40f', '#f39c12', '#ffffff', '#ffe082'];
     for (let i = 0; i < count; i++) {
       const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
-      const speed = (isWordComplete ? 2.4 : 1.8) + Math.random() * 4.2;
+      const speed = (isWordComplete ? 2.6 : 2.0) + Math.random() * 4.5;
       starParticles.push({
         x: x,
         y: y,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed - 0.8,
-        size: (isWordComplete ? 5 : 4) + Math.random() * 4.5,
+        size: (isWordComplete ? 6 : 4.5) + Math.random() * 5,
         rotation: Math.random() * Math.PI * 2,
         rotSpeed: (Math.random() - 0.5) * 0.25,
-        life: 32 + Math.floor(Math.random() * 14),
-        maxLife: 46,
+        life: 34 + Math.floor(Math.random() * 14),
+        maxLife: 48,
         color: colors[Math.floor(Math.random() * colors.length)]
       });
     }
@@ -915,10 +922,10 @@
       const msg = reasonText
         ? `${reasonText} → "${wordList[currentWordIdx].ko}" 첫 글자부터 다시 시작!`
         : `다시 도전! "${wordList[currentWordIdx].ko}" 첫 글자부터 시작!`;
-      showBanner(msg, '#ff7675', 110);
+      showBanner(msg, '#ff7675', 115);
     } else {
       wordStartScore = magicScore;
-      showBanner(`주문 ${currentWordIdx + 1}: "${wordList[currentWordIdx].ko}" 스펠링을 모으세요!`, '#f9e79f', 100);
+      showBanner(`주문 ${currentWordIdx + 1}: "${wordList[currentWordIdx].ko}" 스펠링을 모으세요!`, '#f9e79f', 105);
     }
 
     updateHUD();
@@ -926,11 +933,11 @@
 
   function initBackground() {
     stars = [];
-    for (let i = 0; i < 36; i++) {
+    for (let i = 0; i < 45; i++) {
       stars.push({
         x: Math.random() * canvas.width,
-        y: Math.random() * 170,
-        r: Math.random() * 1.5 + 0.5,
+        y: Math.random() * 260,
+        r: Math.random() * 1.8 + 0.6,
         speed: Math.random() * 0.25 + 0.1,
         twinkle: Math.random() * Math.PI
       });
@@ -972,7 +979,7 @@
     if (player.jumpCount < player.maxJumps) {
       if (player.jumpCount === 2) {
         player.vy = player.jumpPower * 0.92;
-        player.boosterTimer = 28;
+        player.boosterTimer = 30;
       } else {
         player.vy = player.jumpPower;
         player.boosterTimer = 0;
@@ -1012,38 +1019,38 @@
       obstacles.push({
         type: 'cauldron',
         x: canvas.width,
-        y: GROUND_Y - 46,
-        w: 44,
-        h: 46
+        y: GROUND_Y - 56,
+        w: 54,
+        h: 56
       });
-      spawnAlphabet(canvas.width + 22, GROUND_Y - 125, targetChar);
-      spawnCooldown = 92;
+      spawnAlphabet(canvas.width + 27, GROUND_Y - 150, targetChar);
+      spawnCooldown = 98;
     } else if (pattern < 0.56) {
       pits.push({
         x: canvas.width,
-        w: 78
+        w: 96
       });
-      spawnAlphabet(canvas.width + 39, GROUND_Y - 115, targetChar);
-      spawnCooldown = 96;
+      spawnAlphabet(canvas.width + 48, GROUND_Y - 135, targetChar);
+      spawnCooldown = 104;
     } else if (pattern < 0.78) {
       platforms.push({
         x: canvas.width,
-        y: GROUND_Y - 82,
-        w: 116,
-        h: 15
+        y: GROUND_Y - 102,
+        w: 140,
+        h: 18
       });
-      spawnAlphabet(canvas.width + 58, GROUND_Y - 172, targetChar);
-      spawnCooldown = 102;
+      spawnAlphabet(canvas.width + 70, GROUND_Y - 215, targetChar);
+      spawnCooldown = 110;
     } else {
       obstacles.push({
         type: 'dementor',
         x: canvas.width,
-        y: GROUND_Y - 102,
-        w: 50,
-        h: 48
+        y: GROUND_Y - 125,
+        w: 60,
+        h: 58
       });
-      spawnAlphabet(canvas.width - 78, GROUND_Y - 108, targetChar);
-      spawnCooldown = 95;
+      spawnAlphabet(canvas.width - 90, GROUND_Y - 130, targetChar);
+      spawnCooldown = 102;
     }
   }
 
@@ -1063,23 +1070,23 @@
       char: charToSpawn,
       x: x,
       y: y,
-      r: 20
+      r: 24
     });
   }
 
   function emitBoosterParticles() {
-    const tailX = player.x - 16;
-    const tailY = player.y + 47;
+    const tailX = player.x - 18;
+    const tailY = player.y + 56;
     const colors = ['#ff3b30', '#ff9500', '#ffcc00', '#fff9c4'];
     for (let i = 0; i < 3; i++) {
       boosterParticles.push({
-        x: tailX + (Math.random() - 0.5) * 6,
-        y: tailY + (Math.random() - 0.5) * 8,
-        vx: -(3.2 + Math.random() * 2.8),
-        vy: (Math.random() - 0.5) * 2.2,
-        r: 3 + Math.random() * 4.5,
-        life: 16 + Math.floor(Math.random() * 8),
-        maxLife: 24,
+        x: tailX + (Math.random() - 0.5) * 8,
+        y: tailY + (Math.random() - 0.5) * 10,
+        vx: -(3.6 + Math.random() * 3.0),
+        vy: (Math.random() - 0.5) * 2.4,
+        r: 4 + Math.random() * 5,
+        life: 18 + Math.floor(Math.random() * 8),
+        maxLife: 26,
         color: colors[Math.floor(Math.random() * colors.length)]
       });
     }
@@ -1088,7 +1095,7 @@
   function update() {
     if (!isRunning) return;
     frameCount++;
-    castleOffset = (castleOffset + 0.35) % 800;
+    castleOffset = (castleOffset + 0.35) % 900;
 
     stars.forEach(s => {
       s.x -= s.speed;
@@ -1100,7 +1107,7 @@
     if (player.boosterTimer > 0) {
       player.boosterTimer--;
       player.vy += player.gravity * 0.32;
-      if (player.vy > 1.1) player.vy = 1.1;
+      if (player.vy > 1.2) player.vy = 1.2;
       emitBoosterParticles();
     } else {
       player.vy += player.gravity;
@@ -1108,12 +1115,11 @@
 
     player.y += player.vy;
 
-    if (player.y < 8) {
-      player.y = 8;
+    if (player.y < 12) {
+      player.y = 12;
       if (player.vy < 0) player.vy = 0;
     }
 
-    // 부스터 파티클 업데이트
     for (let i = boosterParticles.length - 1; i >= 0; i--) {
       const pt = boosterParticles[i];
       pt.x += pt.vx;
@@ -1123,7 +1129,6 @@
       if (pt.life <= 0) boosterParticles.splice(i, 1);
     }
 
-    // 황금 별빛 파티클 업데이트
     for (let i = starParticles.length - 1; i >= 0; i--) {
       const sp = starParticles[i];
       sp.x += sp.vx;
@@ -1134,7 +1139,6 @@
       if (sp.life <= 0) starParticles.splice(i, 1);
     }
 
-    // 점수 팝업 텍스트 업데이트
     for (let i = floatingScores.length - 1; i >= 0; i--) {
       const fs = floatingScores[i];
       fs.y += fs.vy;
@@ -1147,9 +1151,9 @@
     if (player.vy >= 0) {
       for (const p of platforms) {
         if (
-          player.x + player.w - 10 > p.x &&
-          player.x + 10 < p.x + p.w &&
-          prevBottom <= p.y + 7 &&
+          player.x + player.w - 12 > p.x &&
+          player.x + 12 < p.x + p.w &&
+          prevBottom <= p.y + 8 &&
           player.y + player.h >= p.y
         ) {
           player.y = p.y - player.h;
@@ -1162,17 +1166,19 @@
       }
     }
 
-    if (!player.onPlatform && player.y + player.h >= GROUND_Y) {
+    // 바닥 착지 및 물웅덩이 추락 판정 (수정됨)
+    if (!player.onPlatform) {
       const playerCenter = player.x + player.w / 2;
-      const overPit = pits.some(pit => playerCenter > pit.x + 14 && playerCenter < pit.x + pit.w - 14);
+      const overPit = pits.some(pit => playerCenter > pit.x + 12 && playerCenter < pit.x + pit.w - 12);
 
       if (overPit) {
-        if (player.y > GROUND_Y + 18) {
+        // 물웅덩이 위에서는 지면 착지를 막고 그대로 아래로 추락
+        if (player.y + player.h > GROUND_Y + 26) {
           sfxFail();
           startCurrentWord(true, '검은 호수에 빠졌어요');
           return;
         }
-      } else {
+      } else if (player.y + player.h >= GROUND_Y) {
         player.y = GROUND_Y - player.h;
         player.vy = 0;
         player.jumpCount = 0;
@@ -1187,17 +1193,17 @@
     platforms.forEach(p => p.x -= gameSpeed);
     letters.forEach(l => l.x -= gameSpeed);
 
-    obstacles = obstacles.filter(o => o.x + o.w > -60);
-    pits = pits.filter(p => p.x + p.w > -60);
-    platforms = platforms.filter(p => p.x + p.w > -60);
-    letters = letters.filter(l => l.x + l.r > -60);
+    obstacles = obstacles.filter(o => o.x + o.w > -70);
+    pits = pits.filter(p => p.x + p.w > -70);
+    platforms = platforms.filter(p => p.x + p.w > -70);
+    letters = letters.filter(l => l.x + l.r > -70);
 
     for (const o of obstacles) {
       if (
-        player.x + 10 < o.x + o.w - 6 &&
-        player.x + player.w - 10 > o.x + 6 &&
-        player.y + 10 < o.y + o.h - 4 &&
-        player.y + player.h - 4 > o.y + 4
+        player.x + 12 < o.x + o.w - 8 &&
+        player.x + player.w - 12 > o.x + 8 &&
+        player.y + 12 < o.y + o.h - 6 &&
+        player.y + player.h - 6 > o.y + 6
       ) {
         sfxFail();
         const reason = o.type === 'cauldron' ? '독약 가마솥에 부딪혔어요' : '디멘터와 부딪혔어요';
@@ -1229,12 +1235,11 @@
           updateHUD();
 
           const isComplete = currentLetterIdx >= wordObj.en.length;
-          // 황금 별빛 파티클 폭발 및 마법 점수 적립
           emitStarBurst(hitX, hitY, isComplete);
           if (isComplete) {
-            addMagicScore(300, hitX, hitY - 12, '+300 주문 완성! ✨');
+            addMagicScore(300, hitX, hitY - 15, '+300 주문 완성! ✨');
           } else {
-            addMagicScore(100, hitX, hitY - 10, '+100 ✨');
+            addMagicScore(100, hitX, hitY - 12, '+100 ✨');
           }
 
           if (isComplete) {
@@ -1243,7 +1248,6 @@
             setTimeout(() => speakEnglish(completedWord), 250);
 
             if (currentWordIdx + 1 >= wordList.length) {
-              // 마지막 별빛 폭발을 잠깐 보여준 뒤 클리어 화면 전환
               isRunning = false;
               stopBgm();
               draw();
@@ -1301,15 +1305,17 @@
     ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+    // 보름달
     ctx.save();
     ctx.fillStyle = '#fef9e7';
     ctx.shadowColor = '#f9e79f';
-    ctx.shadowBlur = 18;
+    ctx.shadowBlur = 24;
     ctx.beginPath();
-    ctx.arc(690, 58, 22, 0, Math.PI * 2);
+    ctx.arc(780, 78, 30, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
+    // 별빛
     stars.forEach(s => {
       const alpha = 0.4 + 0.6 * Math.abs(Math.sin(frameCount * 0.04 + s.twinkle));
       ctx.fillStyle = `rgba(255, 250, 210, ${alpha})`;
@@ -1319,39 +1325,57 @@
     });
 
     drawHogwartsSilhouette(-castleOffset);
-    drawHogwartsSilhouette(800 - castleOffset);
+    drawHogwartsSilhouette(900 - castleOffset);
 
+    // 성벽 돌길 바닥
     ctx.fillStyle = '#2c303a';
     ctx.fillRect(0, GROUND_Y, canvas.width, canvas.height - GROUND_Y);
     ctx.strokeStyle = '#b7950b';
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(0, GROUND_Y);
     ctx.lineTo(canvas.width, GROUND_Y);
     ctx.stroke();
 
+    // 검은 호수 웅덩이 (깊고 명확하게 표현)
     pits.forEach(p => {
       ctx.fillStyle = '#090c1c';
-      ctx.fillRect(p.x, GROUND_Y - 1, p.w, 55);
+      ctx.fillRect(p.x, GROUND_Y - 2, p.w, canvas.height - GROUND_Y + 4);
       ctx.fillStyle = '#154360';
-      ctx.fillRect(p.x, GROUND_Y + 15, p.w, 40);
-      ctx.strokeStyle = '#5dade2';
-      ctx.lineWidth = 1.5;
+      ctx.fillRect(p.x, GROUND_Y + 18, p.w, canvas.height - GROUND_Y - 18);
+
+      // 양쪽 절벽 테두리 강조
+      ctx.strokeStyle = '#b7950b';
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.moveTo(p.x + 8, GROUND_Y + 22);
-      ctx.lineTo(p.x + p.w - 8, GROUND_Y + 22);
+      ctx.moveTo(p.x, GROUND_Y);
+      ctx.lineTo(p.x, canvas.height);
+      ctx.moveTo(p.x + p.w, GROUND_Y);
+      ctx.lineTo(p.x + p.w, canvas.height);
+      ctx.stroke();
+
+      // 물결 반짝임
+      const waveShift = Math.sin(frameCount * 0.15) * 4;
+      ctx.strokeStyle = '#5dade2';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(p.x + 10, GROUND_Y + 26 + waveShift * 0.4);
+      ctx.lineTo(p.x + p.w - 10, GROUND_Y + 26 - waveShift * 0.4);
+      ctx.moveTo(p.x + 18, GROUND_Y + 42 - waveShift * 0.4);
+      ctx.lineTo(p.x + p.w - 18, GROUND_Y + 42 + waveShift * 0.4);
       ctx.stroke();
     });
 
+    // 공중 부양 발판
     platforms.forEach(p => {
       ctx.save();
       ctx.fillStyle = '#5b2c6f';
       ctx.fillRect(p.x, p.y, p.w, p.h);
       ctx.strokeStyle = '#f1c40f';
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 2;
       ctx.strokeRect(p.x, p.y, p.w, p.h);
       ctx.fillStyle = 'rgba(241, 196, 15, 0.35)';
-      ctx.fillRect(p.x + 6, p.y + p.h + 2, p.w - 12, 3);
+      ctx.fillRect(p.x + 8, p.y + p.h + 3, p.w - 16, 4);
       ctx.restore();
     });
 
@@ -1364,20 +1388,20 @@
       drawGoldenSnitch(l.x, l.y, l.r, l.char);
     });
 
-    // 빗자루 부스터 불꽃 파티클 그리기
+    // 부스터 파티클
     boosterParticles.forEach(pt => {
       ctx.save();
       ctx.globalAlpha = pt.life / pt.maxLife;
       ctx.fillStyle = pt.color;
       ctx.shadowColor = '#ff9500';
-      ctx.shadowBlur = 10;
+      ctx.shadowBlur = 12;
       ctx.beginPath();
       ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     });
 
-    // 골든 스니치 획득 황금 별빛 파티클 그리기
+    // 황금 별빛 파티클
     starParticles.forEach(sp => {
       ctx.save();
       ctx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
@@ -1385,7 +1409,7 @@
       ctx.rotate(sp.rotation);
       ctx.fillStyle = sp.color;
       ctx.shadowColor = '#f1c40f';
-      ctx.shadowBlur = 12;
+      ctx.shadowBlur = 14;
       drawStarShape(0, 0, 4, sp.size, sp.size * 0.42);
       ctx.restore();
     });
@@ -1396,10 +1420,10 @@
     floatingScores.forEach(fs => {
       ctx.save();
       ctx.globalAlpha = Math.max(0, fs.life / fs.maxLife);
-      ctx.font = 'bold 18px sans-serif';
+      ctx.font = 'bold 21px sans-serif';
       ctx.fillStyle = '#f9e79f';
       ctx.strokeStyle = '#7b241c';
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 3.5;
       ctx.textAlign = 'center';
       ctx.strokeText(fs.text, fs.x, fs.y);
       ctx.fillText(fs.text, fs.x, fs.y);
@@ -1408,101 +1432,101 @@
 
     if (feedbackBanner.timer > 0) {
       ctx.save();
-      ctx.font = 'bold 17px sans-serif';
+      ctx.font = 'bold 21px sans-serif';
       ctx.fillStyle = feedbackBanner.color;
       ctx.shadowColor = '#000';
-      ctx.shadowBlur = 6;
+      ctx.shadowBlur = 8;
       ctx.textAlign = 'center';
-      ctx.fillText(feedbackBanner.text, canvas.width / 2, 32);
+      ctx.fillText(feedbackBanner.text, canvas.width / 2, 42);
       ctx.restore();
     }
   }
 
   function drawHogwartsSilhouette(offsetX) {
     ctx.fillStyle = '#131836';
-    ctx.fillRect(offsetX + 120, GROUND_Y - 75, 90, 75);
-    ctx.fillRect(offsetX + 140, GROUND_Y - 115, 22, 40);
+    ctx.fillRect(offsetX + 140, GROUND_Y - 110, 120, 110);
+    ctx.fillRect(offsetX + 165, GROUND_Y - 165, 30, 55);
     ctx.beginPath();
-    ctx.moveTo(offsetX + 138, GROUND_Y - 115);
-    ctx.lineTo(offsetX + 151, GROUND_Y - 142);
-    ctx.lineTo(offsetX + 164, GROUND_Y - 115);
+    ctx.moveTo(offsetX + 162, GROUND_Y - 165);
+    ctx.lineTo(offsetX + 180, GROUND_Y - 205);
+    ctx.lineTo(offsetX + 198, GROUND_Y - 165);
     ctx.fill();
 
-    ctx.fillRect(offsetX + 185, GROUND_Y - 100, 18, 25);
+    ctx.fillRect(offsetX + 225, GROUND_Y - 145, 24, 35);
     ctx.beginPath();
-    ctx.moveTo(offsetX + 183, GROUND_Y - 100);
-    ctx.lineTo(offsetX + 194, GROUND_Y - 122);
-    ctx.lineTo(offsetX + 205, GROUND_Y - 100);
+    ctx.moveTo(offsetX + 222, GROUND_Y - 145);
+    ctx.lineTo(offsetX + 237, GROUND_Y - 178);
+    ctx.lineTo(offsetX + 252, GROUND_Y - 145);
     ctx.fill();
 
     ctx.fillStyle = 'rgba(241, 196, 15, 0.35)';
-    ctx.fillRect(offsetX + 148, GROUND_Y - 95, 5, 8);
-    ctx.fillRect(offsetX + 135, GROUND_Y - 55, 6, 10);
-    ctx.fillRect(offsetX + 165, GROUND_Y - 55, 6, 10);
-    ctx.fillRect(offsetX + 190, GROUND_Y - 85, 4, 7);
+    ctx.fillRect(offsetX + 176, GROUND_Y - 138, 7, 12);
+    ctx.fillRect(offsetX + 158, GROUND_Y - 82, 8, 14);
+    ctx.fillRect(offsetX + 198, GROUND_Y - 82, 8, 14);
+    ctx.fillRect(offsetX + 233, GROUND_Y - 124, 6, 10);
   }
 
   function drawCauldron(x, y, w, h) {
     ctx.save();
-    const bubble = Math.sin(frameCount * 0.22) * 3;
+    const bubble = Math.sin(frameCount * 0.22) * 3.5;
 
     ctx.fillStyle = '#39ff14';
     ctx.shadowColor = '#39ff14';
-    ctx.shadowBlur = 10;
+    ctx.shadowBlur = 12;
     ctx.beginPath();
-    ctx.arc(x + 13, y + 4 + bubble, 7, 0, Math.PI * 2);
-    ctx.arc(x + 28, y + 2 - bubble, 8.5, 0, Math.PI * 2);
-    ctx.arc(x + 21, y - 6 + bubble * 0.5, 5, 0, Math.PI * 2);
+    ctx.arc(x + 16, y + 5 + bubble, 8.5, 0, Math.PI * 2);
+    ctx.arc(x + 35, y + 3 - bubble, 10, 0, Math.PI * 2);
+    ctx.arc(x + 26, y - 7 + bubble * 0.5, 6.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.shadowBlur = 0;
 
     ctx.fillStyle = '#34495e';
     ctx.strokeStyle = '#f39c12';
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.arc(x + w / 2, y + 26, 18, 0, Math.PI * 2);
+    ctx.arc(x + w / 2, y + 32, 22, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = '#5d6d7e';
-    ctx.fillRect(x + 3, y + 10, w - 6, 6);
-    ctx.strokeRect(x + 3, y + 10, w - 6, 6);
+    ctx.fillRect(x + 4, y + 12, w - 8, 8);
+    ctx.strokeRect(x + 4, y + 12, w - 8, 8);
 
     ctx.fillStyle = '#f9e79f';
     ctx.beginPath();
-    ctx.arc(x + w / 2, y + 27, 5, 0, Math.PI * 2);
+    ctx.arc(x + w / 2, y + 33, 6.5, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillRect(x + w / 2 - 3, y + 32, 6, 3);
+    ctx.fillRect(x + w / 2 - 4, y + 39, 8, 4);
 
     ctx.fillStyle = '#f39c12';
-    ctx.fillRect(x + 8, y + 41, 6, 5);
-    ctx.fillRect(x + w - 14, y + 41, 6, 5);
+    ctx.fillRect(x + 10, y + 50, 8, 6);
+    ctx.fillRect(x + w - 18, y + 50, 8, 6);
     ctx.restore();
   }
 
   function drawDementor(x, y, w, h) {
     ctx.save();
-    const floatY = Math.sin(frameCount * 0.14) * 5;
+    const floatY = Math.sin(frameCount * 0.14) * 6;
 
     ctx.shadowColor = '#e74c3c';
-    ctx.shadowBlur = 12;
+    ctx.shadowBlur = 14;
 
     ctx.fillStyle = '#4a235a';
     ctx.strokeStyle = '#d7bde2';
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.arc(x + 20, y + 13 + floatY, 12, 0, Math.PI * 2);
+    ctx.arc(x + 24, y + 16 + floatY, 15, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.moveTo(x + 8, y + 14 + floatY);
-    ctx.lineTo(x + 42, y + 18 + floatY);
-    ctx.lineTo(x + 48, y + 38 + floatY);
-    ctx.lineTo(x + 34, y + 30 + floatY);
-    ctx.lineTo(x + 25, y + 45 + floatY);
-    ctx.lineTo(x + 15, y + 34 + floatY);
-    ctx.lineTo(x + 5, y + 42 + floatY);
+    ctx.moveTo(x + 10, y + 17 + floatY);
+    ctx.lineTo(x + 50, y + 22 + floatY);
+    ctx.lineTo(x + 58, y + 46 + floatY);
+    ctx.lineTo(x + 40, y + 36 + floatY);
+    ctx.lineTo(x + 30, y + 54 + floatY);
+    ctx.lineTo(x + 18, y + 41 + floatY);
+    ctx.lineTo(x + 6, y + 50 + floatY);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
@@ -1510,43 +1534,43 @@
     ctx.shadowBlur = 0;
 
     ctx.strokeStyle = '#f5eef8';
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(x + 8, y + 22 + floatY);
-    ctx.lineTo(x - 3, y + 25 + floatY);
+    ctx.moveTo(x + 10, y + 26 + floatY);
+    ctx.lineTo(x - 4, y + 30 + floatY);
     ctx.stroke();
 
     ctx.fillStyle = '#ff3b30';
-    ctx.fillRect(x + 13, y + 11 + floatY, 4.5, 3.5);
-    ctx.fillRect(x + 21, y + 11 + floatY, 4.5, 3.5);
+    ctx.fillRect(x + 16, y + 13 + floatY, 5.5, 4);
+    ctx.fillRect(x + 25, y + 13 + floatY, 5.5, 4);
     ctx.restore();
   }
 
   function drawGoldenSnitch(x, y, r, char) {
     ctx.save();
-    const flap = Math.sin(frameCount * 0.35) * 7;
+    const flap = Math.sin(frameCount * 0.35) * 9;
     ctx.strokeStyle = '#ecf0f1';
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.moveTo(x - r + 2, y - 3);
-    ctx.quadraticCurveTo(x - r - 15, y - 17 + flap, x - r - 19, y - 4 + flap);
-    ctx.moveTo(x + r - 2, y - 3);
-    ctx.quadraticCurveTo(x + r + 15, y - 17 + flap, x + r + 19, y - 4 + flap);
+    ctx.moveTo(x - r + 2, y - 4);
+    ctx.quadraticCurveTo(x - r - 18, y - 20 + flap, x - r - 23, y - 5 + flap);
+    ctx.moveTo(x + r - 2, y - 4);
+    ctx.quadraticCurveTo(x + r + 18, y - 20 + flap, x + r + 23, y - 5 + flap);
     ctx.stroke();
 
     ctx.shadowColor = '#f1c40f';
-    ctx.shadowBlur = 10;
+    ctx.shadowBlur = 12;
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fillStyle = '#f4d03f';
     ctx.fill();
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.5;
     ctx.strokeStyle = '#b7950b';
     ctx.stroke();
 
     ctx.shadowBlur = 0;
     ctx.fillStyle = '#1b2631';
-    ctx.font = 'bold 21px sans-serif';
+    ctx.font = 'bold 25px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(char, x, y + 1);
@@ -1556,7 +1580,7 @@
   function drawWizardCharacter(x, y) {
     ctx.save();
     ctx.translate(x, y);
-    ctx.scale(1.35, 1.35);
+    ctx.scale(1.65, 1.65);
 
     const capeWave = Math.sin(frameCount * 0.3) * 3;
     ctx.fillStyle = '#1c1c24';
