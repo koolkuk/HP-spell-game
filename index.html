@@ -1,0 +1,2698 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>호그와트 마법 스펠링 러너</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Sans+KR:wght@400;700;900&display=swap');
+
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top, #181c36 0%, #090b16 100%);
+      font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      color: #f8f4e3;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      padding: 14px;
+    }
+
+    h1 {
+      text-align: center;
+      font-family: 'Cinzel', 'Noto Sans KR', serif;
+      font-size: clamp(1.45rem, 3.2vw, 2.05rem);
+      font-weight: 900;
+      margin: 0 0 14px 0;
+      color: #ffd166;
+      text-shadow: 0 0 14px rgba(255, 209, 102, 0.55);
+      letter-spacing: 1px;
+    }
+
+    /* 설정 화면 */
+    #setup-panel {
+      max-width: 840px;
+      margin: 0 auto;
+      background: rgba(20, 25, 52, 0.95);
+      border: 2px solid #c59b27;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+    }
+
+    .profile-section {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 14px;
+      margin-bottom: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #3c4578;
+    }
+
+    @media (max-width: 640px) {
+      .profile-section {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #ffd166;
+      margin-bottom: 6px;
+    }
+
+    .name-input {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      background: #121733;
+      color: #fff;
+      border: 1.5px solid #48548c;
+      border-radius: 10px;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .name-input:focus {
+      border-color: #ffd166;
+      box-shadow: 0 0 8px rgba(255, 209, 102, 0.35);
+    }
+
+    .char-selector, .diff-selector {
+      display: flex;
+      gap: 8px;
+    }
+
+    .char-card, .diff-card {
+      flex: 1;
+      background: #171d3d;
+      border: 2px solid #48548c;
+      border-radius: 10px;
+      padding: 9px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .char-card.selected, .diff-card.selected {
+      border-color: #ffd166;
+      background: linear-gradient(135deg, #352861, #4b3380);
+      box-shadow: 0 0 12px rgba(255, 209, 102, 0.4);
+    }
+
+    .char-icon {
+      font-size: 1.35rem;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .char-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #ffe699;
+      display: block;
+    }
+
+    .diff-sub {
+      font-size: 0.75rem;
+      color: #b8c3f2;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .word-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .setup-desc {
+      font-size: 0.9rem;
+      color: #d6cba8;
+    }
+
+    .count-select-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #ffd166;
+    }
+
+    .count-select-wrap select {
+      background: #121733;
+      color: #ffe699;
+      border: 1.5px solid #c59b27;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
+    }
+
+    #word-inputs-container {
+      max-height: 260px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .word-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+
+    .word-num {
+      font-weight: 900;
+      width: 28px;
+      text-align: center;
+      color: #ffd166;
+      font-size: 1rem;
+    }
+
+    .word-row input {
+      flex: 1;
+      padding: 10px 12px;
+      font-size: 0.98rem;
+      background: #121733;
+      color: #fff;
+      border: 1.5px solid #48548c;
+      border-radius: 8px;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .word-row input:focus {
+      border-color: #ffd166;
+      box-shadow: 0 0 8px rgba(255, 209, 102, 0.3);
+    }
+
+    .word-row input.en-input {
+      text-transform: uppercase;
+      font-weight: 700;
+      color: #ffe699;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    button {
+      flex: 1;
+      padding: 13px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.1s, filter 0.2s;
+    }
+
+    button:active { transform: scale(0.98); }
+    button:hover { filter: brightness(1.08); }
+
+    .btn-start {
+      background: linear-gradient(135deg, #b83227, #e04836);
+      color: #fff3b0;
+      border: 1.5px solid #ffd166;
+      box-shadow: 0 4px 16px rgba(224, 72, 54, 0.45);
+      font-weight: 900;
+    }
+
+    .btn-preset {
+      background-color: #273366;
+      color: #e6e9f8;
+      border: 1px solid #5969b3;
+      flex: 0.65;
+    }
+
+    /* 게임 화면 영역 (1.5배 높이 480px) */
+    #game-panel {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+
+    .hud-bar {
+      width: 100%;
+      max-width: 1080px;
+      background: rgba(18, 22, 46, 0.95);
+      border: 2px solid #c59b27;
+      border-radius: 12px;
+      padding: 10px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .hud-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .player-badge {
+      background: #1d4ed8;
+      color: #fff;
+      border: 1px solid #60a5fa;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .life-badge {
+      background: #2a1728;
+      color: #ff8fa3;
+      border: 1px solid #ff4d6d;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .stage-badge {
+      background: #7b241c;
+      color: #ffe699;
+      border: 1px solid #ffd166;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .score-badge {
+      background: #4c1d95;
+      color: #ffe699;
+      border: 1px solid #c4b5fd;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      transition: transform 0.15s;
+    }
+
+    .score-badge.bump {
+      transform: scale(1.16);
+      border-color: #ffd166;
+      box-shadow: 0 0 10px rgba(255, 209, 102, 0.6);
+    }
+
+    .meaning-box {
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: #ffd166;
+      text-shadow: 0 0 10px rgba(255, 209, 102, 0.45);
+    }
+
+    .slots-box {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .letter-slot {
+      width: 34px;
+      height: 38px;
+      border-bottom: 3px solid #6c78b5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: #e6e9f8;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 5px 5px 0 0;
+    }
+
+    .letter-slot.filled {
+      background: rgba(255, 209, 102, 0.22);
+      border-bottom-color: #ffd166;
+      color: #fff3b0;
+      text-shadow: 0 0 8px #ffd166;
+    }
+
+    .letter-slot.next-hint {
+      border-bottom-color: #4cc9f0;
+      background: rgba(76, 201, 240, 0.16);
+      color: #90e0ef;
+    }
+
+    canvas {
+      width: 100%;
+      max-width: 1080px;
+      height: auto;
+      background: #090d22;
+      border: 3px solid #c59b27;
+      border-radius: 14px;
+      display: block;
+      touch-action: manipulation;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+    }
+
+    .controls-bar {
+      width: 100%;
+      max-width: 1080px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      font-size: 0.92rem;
+      color: #c5cef5;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-group-small {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-small {
+      flex: none;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      background: #243061;
+      color: #f8f4e3;
+      border: 1px solid #6577c9;
+      border-radius: 8px;
+    }
+
+
+    /* 클리어 전 스펠링 복습 빈칸 퀴즈 패널 */
+    #spelling-quiz-panel {
+      max-width: 820px;
+      margin: 0 auto;
+      display: none;
+      background: rgba(20, 25, 52, 0.96);
+      border: 2px solid #ffd166;
+      border-radius: 16px;
+      padding: 26px 20px;
+      text-align: center;
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.75);
+    }
+
+    #spelling-quiz-panel h2 {
+      color: #ffd166;
+      font-size: 1.55rem;
+      margin: 0 0 8px 0;
+    }
+
+    .quiz-sub {
+      color: #c5cef5;
+      font-size: 0.95rem;
+      margin-bottom: 16px;
+    }
+
+    .quiz-meaning {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: #fff3b0;
+      margin-bottom: 14px;
+      text-shadow: 0 0 10px rgba(255, 209, 102, 0.4);
+    }
+
+    .quiz-slots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .quiz-slot {
+      width: 44px;
+      height: 52px;
+      border-radius: 10px;
+      background: #101530;
+      border: 2.5px solid #5969b3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: #fff3b0;
+    }
+
+    .quiz-slot.filled {
+      background: #352861;
+      border-color: #ffd166;
+      box-shadow: 0 0 10px rgba(255, 209, 102, 0.45);
+    }
+
+    .quiz-slot.active-slot {
+      border-color: #4cc9f0;
+      box-shadow: 0 0 12px rgba(76, 201, 240, 0.7);
+    }
+
+    .quiz-input-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    #quiz-letter-input {
+      width: 68px;
+      height: 52px;
+      text-align: center;
+      font-size: 1.7rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      background: #121733;
+      color: #fff3b0;
+      border: 2px solid #ffd166;
+      border-radius: 10px;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .quiz-feedback {
+      min-height: 26px;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #72efdd;
+      margin-bottom: 10px;
+    }
+
+    .quiz-feedback.err {
+      color: #ff758f;
+    }
+
+    /* 클리어 모달 */
+    #clear-panel {
+      max-width: 820px;
+      margin: 0 auto;
+      display: none;
+      background: rgba(20, 25, 52, 0.96);
+      border: 2px solid #ffd166;
+      border-radius: 16px;
+      padding: 28px 20px;
+      text-align: center;
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.75);
+    }
+
+    #clear-panel h2 {
+      color: #ffd166;
+      font-size: 1.65rem;
+      margin-top: 0;
+      margin-bottom: 10px;
+    }
+
+    .final-score-box {
+      display: inline-block;
+      background: rgba(255, 209, 102, 0.18);
+      border: 1.5px solid #ffd166;
+      color: #fff3b0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      padding: 8px 20px;
+      border-radius: 30px;
+      margin-bottom: 12px;
+      text-shadow: 0 0 8px rgba(255, 209, 102, 0.5);
+    }
+
+    .review-list {
+      list-style: none;
+      padding: 0;
+      margin: 18px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .review-item {
+      background: #141936;
+      border: 1px solid #5969b3;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 1.18rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #f8f4e3;
+    }
+
+    .review-item:hover {
+      border-color: #ffd166;
+    }
+
+    .review-item span {
+      color: #ffd166;
+      margin-right: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>⚡ 호그와트 마법 스펠링 러너</h1>
+
+  <!-- 1. 설정 화면 -->
+  <div id="setup-panel">
+    <div class="profile-section">
+      <div>
+        <label class="field-label" for="player-name-input">🧙 마법사 이름</label>
+        <input type="text" id="player-name-input" class="name-input" placeholder="이름 입력 (예: 다은, 은우)" maxlength="10" />
+      </div>
+      <div>
+        <span class="field-label">✨ 캐릭터 선택</span>
+        <div class="char-selector">
+          <div class="char-card selected" data-char="harry" onclick="selectCharacter('harry')">
+            <span class="char-icon">⚡</span>
+            <span class="char-name">해리포터</span>
+          </div>
+          <div class="char-card" data-char="hermione" onclick="selectCharacter('hermione')">
+            <span class="char-icon">📚</span>
+            <span class="char-name">헤르미온느</span>
+          </div>
+          <div class="char-card" data-char="ron" onclick="selectCharacter('ron')">
+            <span class="char-icon">🦁</span>
+            <span class="char-name">론 위즐리</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid #3c4578;">
+      <span class="field-label">🛡️ 난이도 (목숨 LIFE & 속도)</span>
+      <div class="diff-selector">
+        <div class="diff-card selected" data-diff="EASY" onclick="selectDifficulty('EASY')">
+          <span class="char-name">🟢 쉬움</span>
+          <span class="diff-sub">LIFE 5 · 느린 학습 속도</span>
+        </div>
+        <div class="diff-card" data-diff="NORMAL" onclick="selectDifficulty('NORMAL')">
+          <span class="char-name">🟡 보통</span>
+          <span class="diff-sub">LIFE 3 · 표준 속도</span>
+        </div>
+        <div class="diff-card" data-diff="HARD" onclick="selectDifficulty('HARD')">
+          <span class="char-name">🔴 어려움</span>
+          <span class="diff-sub">LIFE 1 · 빠른 속도</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="word-header-bar">
+      <div class="setup-desc">초등 1~2학년 추천 기본 단어입니다. 자유롭게 수정해 보세요!</div>
+      <div class="count-select-wrap">
+        <label for="word-count-select">단어 개수:</label>
+        <select id="word-count-select" onchange="onWordCountChange()">
+          <option value="3" selected>3개</option>
+          <option value="4">4개</option>
+          <option value="5">5개</option>
+          <option value="6">6개</option>
+          <option value="7">7개</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="word-inputs-container"></div>
+
+    <div class="btn-group">
+      <button type="button" class="btn-preset" onclick="loadElem12Presets()">초등 1~2학년 추천단어</button>
+      <button type="button" class="btn-start" onclick="startGameFromSetup()">호그와트 출발 ⚡</button>
+    </div>
+  </div>
+
+  <!-- 2. 실제 게임 화면 (1.5배 높이 480px) -->
+  <div id="game-panel">
+    <div class="hud-bar">
+      <div class="hud-left">
+        <div class="player-badge" id="hud-player-name">🧙 해리포터</div>
+        <div class="life-badge" id="hud-life">❤️❤️❤️❤️❤️ (5/5)</div>
+        <div class="stage-badge" id="stage-text">학습 단어 1 / 3</div>
+        <div class="score-badge" id="score-badge">✨ 마법 점수: <span id="score-text">0</span></div>
+      </div>
+      <div class="meaning-box">뜻: <span id="meaning-text">사과</span></div>
+      <div class="slots-box" id="slots-container"></div>
+    </div>
+
+    <canvas id="gameCanvas" width="900" height="480"></canvas>
+
+    <div class="controls-bar">
+      <span>점프: <strong>스페이스바 / 위쪽 화살표 / 화면 터치</strong> (3단 점프 <strong>빗자루 부스터</strong> · 🧙‍♂️ 덤블도어 하트 LIFE +1 · 💀 볼드모트 주문 주의)</span>
+      <div class="btn-group-small">
+        <button type="button" class="btn-small" id="bgm-btn" onclick="toggleBgm()">🎵 배경음 ON</button>
+        <button type="button" class="btn-small" onclick="returnToSetup()">메인화면</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2.5. 엔딩 전 오늘 공부한 단어 스펠링 빈칸 복습 -->
+  <div id="spelling-quiz-panel">
+    <h2 id="quiz-heading">✍️ 스펠링 한 번 더 외우기!</h2>
+    <div class="quiz-sub" id="quiz-progress-sub">오늘 공부한 단어 1 / 3 · 키보드로 스펠을 하나씩 넣어보세요!</div>
+    <div class="quiz-meaning" id="quiz-meaning-text">뜻: 사과</div>
+    <div class="quiz-slots" id="quiz-slots-box"></div>
+    <div class="quiz-feedback" id="quiz-feedback-msg">한 글자씩 입력해 보세요!</div>
+    <div class="quiz-input-wrap">
+      <input type="text" id="quiz-letter-input" maxlength="1" autocomplete="off" autocapitalize="characters" placeholder="A" />
+      <button type="button" class="btn-preset" style="flex:none; padding:12px 16px;" onclick="speakCurrentQuizWord()">🔊 발음 듣기</button>
+    </div>
+  </div>
+
+  <!-- 3. 전체 클리어 화면 -->
+  <div id="clear-panel">
+    <h2 id="clear-title">🏆 훌륭해요! 모든 마법 주문을 완성했어요!</h2>
+    <div class="final-score-box" id="final-score-display">✨ 최종 마법 점수: 0점</div>
+    <p>오늘 배운 영단어를 눌러서 원어민 발음을 다시 들어보세요.</p>
+    <ul class="review-list" id="review-list"></ul>
+    <div class="btn-group">
+      <button type="button" class="btn-preset" onclick="returnToSetup()">새 단어/캐릭터</button>
+      <button type="button" class="btn-start" onclick="restartAllStages()">다시 비행하기 ↻</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // --- 오디오 시스템 ---
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  let audioCtx = null;
+  let bgmEnabled = true;
+  let bgmTimer = null;
+  let bgmStep = 0;
+
+  const hedwigMelody = [
+    { f: 493.88, d: 0.35 }, { f: 659.25, d: 0.52 }, { f: 783.99, d: 0.18 },
+    { f: 739.99, d: 0.35 }, { f: 659.25, d: 0.70 }, { f: 987.77, d: 0.35 },
+    { f: 880.00, d: 1.05 }, { f: 739.99, d: 1.05 }, { f: 659.25, d: 0.52 },
+    { f: 783.99, d: 0.18 }, { f: 739.99, d: 0.35 }, { f: 622.25, d: 0.70 },
+    { f: 698.46, d: 0.35 }, { f: 493.88, d: 1.15 }, { f: 0,      d: 0.35 },
+    { f: 493.88, d: 0.35 }, { f: 659.25, d: 0.52 }, { f: 783.99, d: 0.18 },
+    { f: 739.99, d: 0.35 }, { f: 659.25, d: 0.70 }, { f: 987.77, d: 0.35 },
+    { f: 1174.66, d: 0.70 }, { f: 1108.73, d: 0.35 }, { f: 1046.50, d: 0.70 },
+    { f: 830.61, d: 0.35 }, { f: 1046.50, d: 0.52 }, { f: 987.77, d: 0.18 },
+    { f: 932.33, d: 0.35 }, { f: 466.16, d: 0.70 }, { f: 783.99, d: 0.35 },
+    { f: 659.25, d: 1.15 }, { f: 0,      d: 0.45 }
+  ];
+
+  function initAudio() {
+    if (!audioCtx) audioCtx = new AudioCtx();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function playCelestaNote(freq, duration) {
+    if (!audioCtx || !bgmEnabled || freq <= 0) return;
+    const now = audioCtx.currentTime;
+    const osc1 = audioCtx.createOscillator();
+    const osc2 = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    const subGain = audioCtx.createGain();
+
+    osc1.type = 'sine';
+    osc2.type = 'triangle';
+    osc1.frequency.setValueAtTime(freq, now);
+    osc2.frequency.setValueAtTime(freq * 2, now);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.085, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + duration + 0.35);
+
+    subGain.gain.setValueAtTime(0.022, now);
+    subGain.gain.exponentialRampToValueAtTime(0.0005, now + duration + 0.2);
+
+    osc1.connect(gain);
+    osc2.connect(subGain);
+    gain.connect(audioCtx.destination);
+    subGain.connect(audioCtx.destination);
+
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + duration + 0.4);
+    osc2.stop(now + duration + 0.4);
+  }
+
+  function startBgm() {
+    stopBgm();
+    if (!bgmEnabled) return;
+    bgmStep = 0;
+
+    function scheduleNext() {
+      if (!bgmEnabled || gameMode !== 'PLAYING') return;
+      const note = hedwigMelody[bgmStep];
+      playCelestaNote(note.f, note.d);
+      bgmStep = (bgmStep + 1) % hedwigMelody.length;
+      bgmTimer = setTimeout(scheduleNext, note.d * 1000);
+    }
+    scheduleNext();
+  }
+
+  function stopBgm() {
+    if (bgmTimer) {
+      clearTimeout(bgmTimer);
+      bgmTimer = null;
+    }
+  }
+
+  function toggleBgm() {
+    initAudio();
+    bgmEnabled = !bgmEnabled;
+    const btn = document.getElementById('bgm-btn');
+    if (bgmEnabled) {
+      btn.textContent = '🎵 배경음 ON';
+      if (gameMode === 'PLAYING') startBgm();
+    } else {
+      btn.textContent = '🔇 배경음 OFF';
+      stopBgm();
+    }
+  }
+
+  function playBeep(freq, type, duration, vol = 0.14) {
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  }
+
+  function sfxJump(count) {
+    if (count === 1) {
+      playBeep(440, 'sine', 0.14, 0.12);
+    } else if (count === 2) {
+      playBeep(660, 'sine', 0.12, 0.12);
+      setTimeout(() => playBeep(880, 'triangle', 0.14, 0.1), 45);
+    } else {
+      playBeep(523.25, 'sawtooth', 0.12, 0.12);
+      setTimeout(() => playBeep(783.99, 'triangle', 0.18, 0.14), 50);
+      setTimeout(() => playBeep(1174.66, 'sine', 0.25, 0.14), 110);
+    }
+  }
+
+  function sfxCollect() {
+    playBeep(784, 'sine', 0.1, 0.16);
+    setTimeout(() => playBeep(1046, 'sine', 0.18, 0.16), 70);
+  }
+  function sfxWordClear() {
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, idx) => {
+      setTimeout(() => playBeep(f, 'triangle', 0.22, 0.18), idx * 85);
+    });
+  }
+  function sfxFail() {
+    playBeep(196, 'sawtooth', 0.22, 0.16);
+    setTimeout(() => playBeep(146.83, 'sawtooth', 0.35, 0.16), 150);
+  }
+
+  function speakEnglish(text) {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text.toLowerCase());
+    utter.lang = 'en-US';
+    utter.rate = 0.88;
+    window.speechSynthesis.speak(utter);
+  }
+
+  function speakKoreanPrompt(text) {
+    if (!('speechSynthesis' in window)) return;
+    try {
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'ko-KR';
+      utter.rate = 1.0;
+      window.speechSynthesis.speak(utter);
+    } catch (e) {}
+  }
+
+  // --- 플레이어 & 난이도 & 단어 설정 ---
+  const DIFF_SETTINGS = {
+    EASY:   { maxLives: 5, speed: 4.032, label: '쉬움' },
+    NORMAL: { maxLives: 3, speed: 5.184, label: '보통' },
+    HARD:   { maxLives: 1, speed: 6.48,  label: '어려움' }
+  };
+
+  let selectedChar = 'harry';
+  let selectedDiff = 'EASY';
+  let playerName = '';
+
+  const elem12WordPool = [
+    { en: 'APPLE', ko: '사과' },
+    { en: 'TIGER', ko: '호랑이' },
+    { en: 'HAPPY', ko: '행복한' },
+    { en: 'RABBIT', ko: '토끼' },
+    { en: 'WATER', ko: '물' },
+    { en: 'SMILE', ko: '미소' },
+    { en: 'CLOUD', ko: '구름' }
+  ];
+
+  let wordList = elem12WordPool.slice(0, 3);
+
+  function selectCharacter(charId) {
+    selectedChar = charId;
+    document.querySelectorAll('.char-card').forEach(card => {
+      card.classList.toggle('selected', card.dataset.char === charId);
+    });
+  }
+
+  function selectDifficulty(diffId) {
+    selectedDiff = diffId;
+    document.querySelectorAll('.diff-card').forEach(card => {
+      card.classList.toggle('selected', card.dataset.diff === diffId);
+    });
+  }
+
+  function renderWordInputs(count, dataArray) {
+    const container = document.getElementById('word-inputs-container');
+    container.innerHTML = '';
+    for (let i = 0; i < count; i++) {
+      const item = dataArray[i] || elem12WordPool[i] || { en: '', ko: '' };
+      const row = document.createElement('div');
+      row.className = 'word-row';
+      row.innerHTML = `
+        <div class="word-num">${i + 1}</div>
+        <input type="text" id="en-${i}" class="en-input" placeholder="영단어 (예: ${elem12WordPool[i]?.en || 'STAR'})" maxlength="10" value="${item.en}" />
+        <input type="text" id="ko-${i}" placeholder="한글 뜻 (예: ${elem12WordPool[i]?.ko || '별'})" maxlength="15" value="${item.ko}" />
+      `;
+      container.appendChild(row);
+    }
+  }
+
+  function onWordCountChange() {
+    const newCount = parseInt(document.getElementById('word-count-select').value, 10);
+    const currentEntries = [];
+    const existingRows = document.querySelectorAll('#word-inputs-container .word-row').length;
+    for (let i = 0; i < existingRows; i++) {
+      const enEl = document.getElementById(`en-${i}`);
+      const koEl = document.getElementById(`ko-${i}`);
+      if (enEl && koEl) {
+        currentEntries.push({ en: enEl.value, ko: koEl.value });
+      }
+    }
+    renderWordInputs(newCount, currentEntries);
+  }
+
+  function loadElem12Presets() {
+    const count = parseInt(document.getElementById('word-count-select').value, 10);
+    renderWordInputs(count, elem12WordPool.slice(0, count));
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const qInp = document.getElementById('quiz-letter-input');
+    if (qInp) {
+      qInp.addEventListener('input', handleQuizInputChange);
+    }
+    const savedProfile = localStorage.getItem('hpRunnerProfile');
+    if (savedProfile) {
+      try {
+        const p = JSON.parse(savedProfile);
+        if (p.name) document.getElementById('player-name-input').value = p.name;
+        if (p.char) selectCharacter(p.char);
+        if (p.diff && DIFF_SETTINGS[p.diff]) selectDifficulty(p.diff);
+      } catch (e) {}
+    }
+
+    const savedWords = localStorage.getItem('hpDinoWordListV2');
+    if (savedWords) {
+      try {
+        const parsed = JSON.parse(savedWords);
+        if (Array.isArray(parsed) && parsed.length >= 3 && parsed.length <= 7) {
+          wordList = parsed;
+          document.getElementById('word-count-select').value = String(parsed.length);
+        }
+      } catch (e) {}
+    }
+
+    renderWordInputs(wordList.length, wordList);
+  });
+
+  function startGameFromSetup() {
+    initAudio();
+    const count = parseInt(document.getElementById('word-count-select').value, 10);
+    const newWords = [];
+    for (let i = 0; i < count; i++) {
+      const rawEn = document.getElementById(`en-${i}`).value.trim().toUpperCase().replace(/[^A-Z]/g, '');
+      const rawKo = document.getElementById(`ko-${i}`).value.trim();
+      if (!rawEn || !rawKo) {
+        alert(`${i + 1}번째 영단어(알파벳)와 한글 뜻을 모두 입력해 주세요!`);
+        return;
+      }
+      newWords.push({ en: rawEn, ko: rawKo });
+    }
+
+    const rawName = document.getElementById('player-name-input').value.trim();
+    const defaultCharNames = { harry: '해리포터', hermione: '헤르미온느', ron: '론 위즐리' };
+    playerName = rawName || defaultCharNames[selectedChar];
+
+    wordList = newWords;
+    localStorage.setItem('hpDinoWordListV2', JSON.stringify(wordList));
+    localStorage.setItem('hpRunnerProfile', JSON.stringify({ name: rawName, char: selectedChar, diff: selectedDiff }));
+
+    document.getElementById('hud-player-name').textContent = `🧙 ${playerName}`;
+    document.getElementById('setup-panel').style.display = 'none';
+    document.getElementById('clear-panel').style.display = 'none';
+    document.getElementById('game-panel').style.display = 'flex';
+
+    restartAllStages();
+  }
+
+  function returnToSetup() {
+    gameMode = 'SETUP';
+    clearEndTimers();
+    stopBgm();
+    if (animId) cancelAnimationFrame(animId);
+    animId = null;
+    document.getElementById('game-panel').style.display = 'none';
+    document.getElementById('spelling-quiz-panel').style.display = 'none';
+    document.getElementById('clear-panel').style.display = 'none';
+    document.getElementById('setup-panel').style.display = 'block';
+  }
+
+  // --- 게임 엔진 (900x480, 콘셉트 일러스트 톤 그래픽 + 기존 가마솥/디멘터/웅덩이/발판 유지) ---
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const GROUND_Y = 415;
+
+  let gameMode = 'SETUP'; // SETUP, PLAYING, VOLDEMORT_OVER, CLEAR_CELEBRATION
+  let animId = null;
+  let endReturnTimer = null;
+  let endStartTime = 0;
+
+  let currentWordIdx = 0;
+  let currentLetterIdx = 0;
+  let magicScore = 0;
+  let wordStartScore = 0;
+  let maxLives = 5;
+  let lives = 5;
+  let invulnTimer = 0;
+  let gameSpeed = 4.032;
+  let frameCount = 0;
+  let feedbackBanner = { text: '', color: '#ffd166', timer: 0 };
+
+  const player = {
+    x: 86,
+    w: 64,
+    h: 76,
+    y: GROUND_Y - 76,
+    vy: 0,
+    gravity: 0.56,
+    jumpPower: -12.4,
+    jumpCount: 0,
+    maxJumps: 3,
+    onPlatform: false,
+    boosterTimer: 0
+  };
+
+  let obstacles = [];
+  let pits = [];
+  let platforms = [];
+  let letters = [];
+  let stars = [];
+  let boosterParticles = [];
+  let starParticles = [];
+  let floatingScores = [];
+  let castleOffset = 0;
+
+  // 특수 캐릭터: 볼드모트(단어당 최대 2회, 아브다카다브라 즉사) & 덤블도어(LIFE +1)
+  let voldemort = null;
+  let avadaSpells = [];
+  let voldemortSpawnsInWord = 0;
+  let voldemortSpawnTriggers = [];
+  let dumbledore = null;
+  let lifeOrbs = [];
+  let dumbledoreCooldown = 850;
+
+  function clearEndTimers() {
+    if (endReturnTimer) {
+      clearTimeout(endReturnTimer);
+      endReturnTimer = null;
+    }
+  }
+
+  function updateLifeUI() {
+    const hearts = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, maxLives - lives));
+    document.getElementById('hud-life').textContent = `${hearts} (${lives}/${maxLives})`;
+  }
+
+  function updateScoreUI(animate = false) {
+    const scoreEl = document.getElementById('score-text');
+    const badgeEl = document.getElementById('score-badge');
+    scoreEl.textContent = magicScore.toLocaleString();
+    if (animate) {
+      badgeEl.classList.remove('bump');
+      void badgeEl.offsetWidth;
+      badgeEl.classList.add('bump');
+      setTimeout(() => badgeEl.classList.remove('bump'), 220);
+    }
+  }
+
+  function addMagicScore(points, popupX, popupY, labelText) {
+    magicScore += points;
+    updateScoreUI(true);
+    floatingScores.push({
+      x: popupX,
+      y: popupY,
+      vy: -1.4,
+      text: labelText || `+${points}`,
+      life: 54,
+      maxLife: 54
+    });
+  }
+
+  function emitStarBurst(x, y, isWordComplete = false) {
+    const count = isWordComplete ? 40 : 24;
+    const colors = ['#fff9c4', '#ffd166', '#f59e0b', '#ffffff', '#72efdd'];
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
+      const speed = (isWordComplete ? 2.2 : 1.7) + Math.random() * 3.5;
+      starParticles.push({
+        x: x,
+        y: y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 0.7,
+        size: (isWordComplete ? 6 : 4.5) + Math.random() * 4.5,
+        rotation: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.22,
+        life: 36 + Math.floor(Math.random() * 14),
+        maxLife: 50,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      });
+    }
+  }
+
+  function setupWordVoldemortTriggers() {
+    const wordObj = wordList[currentWordIdx];
+    voldemortSpawnsInWord = 0;
+    voldemortSpawnTriggers = [];
+    if (!wordObj) return;
+    const len = wordObj.en.length;
+    if (len >= 2) {
+      const first = Math.floor(Math.random() * Math.max(1, Math.floor(len / 2)));
+      const second = Math.min(len - 1, first + Math.max(1, Math.ceil(len / 2)));
+      voldemortSpawnTriggers.push(first);
+      if (second !== first) voldemortSpawnTriggers.push(second);
+    } else {
+      voldemortSpawnTriggers.push(0);
+    }
+  }
+
+  function restartAllStages() {
+    clearEndTimers();
+    if (animId) cancelAnimationFrame(animId);
+    animId = null;
+
+    const diffCfg = DIFF_SETTINGS[selectedDiff] || DIFF_SETTINGS.EASY;
+    gameSpeed = diffCfg.speed;
+    maxLives = diffCfg.maxLives;
+    lives = maxLives;
+    gameSpeed = diffCfg.speed;
+    invulnTimer = 0;
+
+    document.getElementById('clear-panel').style.display = 'none';
+    document.getElementById('game-panel').style.display = 'flex';
+    currentWordIdx = 0;
+    magicScore = 0;
+    wordStartScore = 0;
+    updateLifeUI();
+    updateScoreUI(false);
+
+    initBackground();
+    startCurrentWord(false, '');
+
+    gameMode = 'PLAYING';
+    startBgm();
+    animId = requestAnimationFrame(gameLoop);
+  }
+
+  function startCurrentWord(isRetry, reasonText = '') {
+    currentLetterIdx = 0;
+    obstacles = [];
+    pits = [];
+    platforms = [];
+    letters = [];
+    boosterParticles = [];
+    voldemort = null;
+    avadaSpells = [];
+    dumbledore = null;
+    lifeOrbs = [];
+    dumbledoreCooldown = 850;
+    spawnCooldown = 36;
+    letterSpawnCounter = 0;
+
+    player.y = GROUND_Y - player.h;
+    player.vy = 0;
+    player.jumpCount = 0;
+    player.onPlatform = false;
+    player.boosterTimer = 0;
+
+    setupWordVoldemortTriggers();
+
+    if (isRetry) {
+      magicScore = wordStartScore;
+      updateScoreUI(false);
+      const msg = reasonText
+        ? `${reasonText} → "${wordList[currentWordIdx].ko}" 첫 글자부터 다시 시작!`
+        : `다시 도전! "${wordList[currentWordIdx].ko}" 첫 글자부터 시작!`;
+      showBanner(msg, '#ff758f', 115);
+    } else {
+      wordStartScore = magicScore;
+      showBanner(`학습 단어 ${currentWordIdx + 1}: "${wordList[currentWordIdx].ko}" 스펠링을 모으세요!`, '#ffd166', 105);
+    }
+
+    updateHUD();
+  }
+
+  function triggerVoldemortGameOver() {
+    if (gameMode === 'VOLDEMORT_OVER') return;
+    gameMode = 'VOLDEMORT_OVER';
+    stopBgm();
+    sfxFail();
+    endStartTime = performance.now();
+    endReturnTimer = setTimeout(() => {
+      returnToSetup();
+    }, 3000);
+  }
+
+  let quizWordIdx = 0;
+  let quizLetterIdx = 0;
+  let quizTypedChars = [];
+
+  function triggerClearCelebration() {
+    if (gameMode === 'SPELLING_QUIZ' || gameMode === 'CLEAR_CELEBRATION') return;
+    startPreEndingSpellingQuiz();
+  }
+
+  function startPreEndingSpellingQuiz() {
+    clearEndTimers();
+    if (animId) cancelAnimationFrame(animId);
+    animId = null;
+    stopBgm();
+    sfxWordClear();
+
+    gameMode = 'SPELLING_QUIZ';
+    quizWordIdx = 0;
+    document.getElementById('game-panel').style.display = 'none';
+    document.getElementById('clear-panel').style.display = 'none';
+    document.getElementById('spelling-quiz-panel').style.display = 'block';
+
+    setupQuizWord(0);
+  }
+
+  function setupQuizWord(idx) {
+    quizWordIdx = idx;
+    quizLetterIdx = 0;
+    const item = wordList[quizWordIdx];
+    if (!item) {
+      enterFinalLaughEnding();
+      return;
+    }
+    quizTypedChars = new Array(item.en.length).fill('');
+
+    document.getElementById('quiz-heading').textContent = `✍️ ${playerName} 마법사, 스펠링 한 번 더 외우기!`;
+    document.getElementById('quiz-progress-sub').textContent =
+      `오늘 공부한 단어 ${quizWordIdx + 1} / ${wordList.length} · 키보드로 스펠을 하나씩 넣어보세요!`;
+    document.getElementById('quiz-meaning-text').textContent = `뜻: ${item.ko}`;
+
+    const fb = document.getElementById('quiz-feedback-msg');
+    fb.textContent = '첫 번째 스펠링부터 입력해 보세요!';
+    fb.classList.remove('err');
+
+    renderQuizSlots();
+    speakEnglish(item.en);
+
+    const inp = document.getElementById('quiz-letter-input');
+    inp.value = '';
+    setTimeout(() => inp.focus(), 60);
+  }
+
+  function renderQuizSlots() {
+    const item = wordList[quizWordIdx];
+    const box = document.getElementById('quiz-slots-box');
+    box.innerHTML = '';
+    if (!item) return;
+
+    for (let i = 0; i < item.en.length; i++) {
+      const slot = document.createElement('div');
+      slot.className = 'quiz-slot';
+      if (quizTypedChars[i]) {
+        slot.classList.add('filled');
+        slot.textContent = quizTypedChars[i];
+      } else {
+        if (i === quizLetterIdx) slot.classList.add('active-slot');
+        slot.textContent = '_';
+      }
+      box.appendChild(slot);
+    }
+  }
+
+  function speakCurrentQuizWord() {
+    const item = wordList[quizWordIdx];
+    if (item) speakEnglish(item.en);
+    document.getElementById('quiz-letter-input').focus();
+  }
+
+  function handleQuizInputChange() {
+    if (gameMode !== 'SPELLING_QUIZ') return;
+    const inp = document.getElementById('quiz-letter-input');
+    const raw = inp.value.trim().toUpperCase().replace(/[^A-Z]/g, '');
+    inp.value = '';
+    if (!raw) return;
+
+    const ch = raw[raw.length - 1];
+    const item = wordList[quizWordIdx];
+    if (!item) return;
+
+    const expected = item.en[quizLetterIdx];
+    const fb = document.getElementById('quiz-feedback-msg');
+
+    if (ch === expected) {
+      quizTypedChars[quizLetterIdx] = ch;
+      quizLetterIdx++;
+      sfxCollect();
+      speakEnglish(ch);
+      renderQuizSlots();
+
+      if (quizLetterIdx >= item.en.length) {
+        // 빈칸을 모두 채운 순간 완료 소리 재생
+        sfxWordClear();
+        const repeatPrompt = `따라 읽어봐 ${playerName}!`;
+        fb.classList.remove('err');
+        fb.textContent = `✨ "${item.en}" (${item.ko}) 완성! ${repeatPrompt}`;
+        addMagicScore(50, canvas.width / 2, 120, '+50 스펠 복습 ✨');
+
+        // 1. "따라 읽어봐 [유저 이름]" 안내 음성 출력
+        setTimeout(() => {
+          if (gameMode !== 'SPELLING_QUIZ') return;
+          speakKoreanPrompt(repeatPrompt);
+        }, 180);
+
+        // 2. 그다음 영어 발음 한 번 더 출력
+        setTimeout(() => {
+          if (gameMode !== 'SPELLING_QUIZ') return;
+          speakEnglish(item.en);
+        }, 1250);
+
+        setTimeout(() => {
+          if (gameMode !== 'SPELLING_QUIZ') return;
+          if (quizWordIdx + 1 < wordList.length) {
+            setupQuizWord(quizWordIdx + 1);
+          } else {
+            enterFinalLaughEnding();
+          }
+        }, 2500);
+      } else {
+        fb.classList.remove('err');
+        fb.textContent = `좋아요! "${ch}" 맞았어요. 다음 스펠링을 넣어보세요.`;
+      }
+    } else {
+      sfxFail();
+      fb.classList.add('err');
+      fb.textContent = `"${ch}" 아니에요! ${quizLetterIdx + 1}번째 스펠링을 다시 생각해 보세요.`;
+    }
+  }
+
+  function enterFinalLaughEnding() {
+    clearEndTimers();
+    gameMode = 'CLEAR_CELEBRATION';
+    document.getElementById('spelling-quiz-panel').style.display = 'none';
+    document.getElementById('game-panel').style.display = 'flex';
+    sfxWordClear();
+    endStartTime = performance.now();
+    animId = requestAnimationFrame(gameLoop);
+    endReturnTimer = setTimeout(() => {
+      returnToSetup();
+    }, 5000);
+  }
+
+  function loseLife(reasonText, isInstantKill = false) {
+    if (gameMode !== 'PLAYING') return;
+    if (isInstantKill) {
+      lives = 0;
+      updateLifeUI();
+      triggerVoldemortGameOver();
+      return;
+    }
+    if (invulnTimer > 0) return;
+    lives = Math.max(0, lives - 1);
+    invulnTimer = 85;
+    updateLifeUI();
+    sfxFail();
+
+    if (lives <= 0) {
+      triggerVoldemortGameOver();
+    } else {
+      // 단어 처음부터 리셋하지 않고 현재 진행 상태 유지한 채 라이프만 1 감소
+      addMagicScore(0, player.x + 30, player.y - 18, `${reasonText} LIFE -1 💔`);
+      showBanner(`${reasonText} · LIFE -1 (남은 목숨: ${lives}개)`, '#ff758f', 85);
+    }
+  }
+
+  function initBackground() {
+    stars = [];
+    for (let i = 0; i < 50; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * 250,
+        r: Math.random() * 1.9 + 0.6,
+        speed: Math.random() * 0.22 + 0.08,
+        twinkle: Math.random() * Math.PI
+      });
+    }
+  }
+
+  function showBanner(text, color, duration) {
+    feedbackBanner = { text, color, timer: duration };
+  }
+
+  function updateHUD() {
+    const wordObj = wordList[currentWordIdx];
+    if (!wordObj) return;
+
+    document.getElementById('stage-text').textContent = `학습 단어 ${currentWordIdx + 1} / ${wordList.length}`;
+    document.getElementById('meaning-text').textContent = wordObj.ko;
+
+    const container = document.getElementById('slots-container');
+    container.innerHTML = '';
+    for (let i = 0; i < wordObj.en.length; i++) {
+      const div = document.createElement('div');
+      div.className = 'letter-slot';
+      if (i < currentLetterIdx) {
+        div.classList.add('filled');
+        div.textContent = wordObj.en[i];
+      } else if (i === currentLetterIdx) {
+        div.classList.add('next-hint');
+        div.textContent = '?';
+      } else {
+        div.textContent = '';
+      }
+      container.appendChild(div);
+    }
+  }
+
+  function handleJump() {
+    if (gameMode !== 'PLAYING') return;
+    initAudio();
+    if (player.jumpCount < player.maxJumps) {
+      if (player.jumpCount === 2) {
+        player.vy = player.jumpPower * 0.92;
+        player.boosterTimer = 30;
+      } else {
+        player.vy = player.jumpPower;
+        player.boosterTimer = 0;
+      }
+      player.jumpCount++;
+      player.onPlatform = false;
+      sfxJump(player.jumpCount);
+    }
+  }
+
+  window.addEventListener('keydown', (e) => {
+    const tag = document.activeElement && document.activeElement.tagName;
+    if (tag === 'INPUT' || tag === 'SELECT') return;
+    if (gameMode === 'SPELLING_QUIZ') return;
+    if (e.code === 'Space' || e.code === 'ArrowUp') {
+      if (document.getElementById('game-panel').style.display === 'flex') {
+        e.preventDefault();
+        handleJump();
+      }
+    }
+  });
+
+  canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    handleJump();
+  });
+
+  function isOverWater(x, r = 24, margin = 45) {
+    for (const pit of pits) {
+      if (x + r + margin > pit.x && x - r - margin < pit.x + pit.w) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function isNearHazardOrLetter(x, minDist = 175) {
+    for (const o of obstacles) {
+      if (Math.abs((o.x + o.w / 2) - x) < minDist) return true;
+    }
+    for (const p of pits) {
+      if (x + minDist * 0.6 > p.x && x - minDist * 0.6 < p.x + p.w) return true;
+    }
+    for (const l of letters) {
+      if (Math.abs(l.x - x) < 220) return true;
+    }
+    return false;
+  }
+
+  function spawnEntities() {
+    if (spawnCooldown > 0) {
+      spawnCooldown--;
+      return;
+    }
+
+    const wordObj = wordList[currentWordIdx];
+    if (!wordObj || currentLetterIdx >= wordObj.en.length) return;
+    const targetChar = wordObj.en[currentLetterIdx];
+    const pattern = Math.random();
+
+    if (pattern < 0.34) {
+      const obsX = canvas.width + 30;
+      obstacles.push({
+        type: 'cauldron',
+        x: obsX,
+        y: GROUND_Y - 56,
+        w: 54,
+        h: 56
+      });
+      // 장애물 뒤쪽 충분한 간격(215px)을 두고 알파벳 배치
+      spawnAlphabet(obsX + 215, GROUND_Y - 135, targetChar);
+      spawnCooldown = 128;
+    } else if (pattern < 0.56) {
+      const pitX = canvas.width + 30;
+      const pitW = 96;
+      pits.push({ x: pitX, w: pitW });
+      // 물 위에는 알파벳이 뜨지 않도록 웅덩이 앞쪽 안전 지점에 여유 간격으로 배치
+      spawnAlphabet(pitX - 150, GROUND_Y - 130, targetChar);
+      spawnCooldown = 134;
+    } else if (pattern < 0.78) {
+      const platX = canvas.width + 30;
+      platforms.push({
+        x: platX,
+        y: GROUND_Y - 102,
+        w: 140,
+        h: 18
+      });
+      spawnAlphabet(platX + 235, GROUND_Y - 195, targetChar);
+      spawnCooldown = 138;
+    } else {
+      const demX = canvas.width + 30;
+      obstacles.push({
+        type: 'dementor',
+        x: demX,
+        y: GROUND_Y - 125,
+        w: 60,
+        h: 58
+      });
+      // 디멘터와 겹치지 않도록 210px 떨어진 높이에 알파벳 배치
+      spawnAlphabet(demX + 210, GROUND_Y - 128, targetChar);
+      spawnCooldown = 132;
+    }
+  }
+
+  function trySpawnVoldemort() {
+    if (voldemort !== null) return;
+    if (voldemortSpawnsInWord >= 2) return;
+    if (!voldemortSpawnTriggers.includes(currentLetterIdx)) return;
+
+    voldemortSpawnsInWord++;
+    voldemortSpawnTriggers = voldemortSpawnTriggers.filter(idx => idx !== currentLetterIdx);
+
+    voldemort = {
+      x: canvas.width + 50,
+      targetX: canvas.width - 145,
+      y: GROUND_Y - 165,
+      w: 68,
+      h: 96,
+      state: 'ENTERING',
+      timer: 0,
+      hasFired: false,
+      bobPhase: 0
+    };
+    showBanner('💀 볼드모트 출현! 아브다카다브라 주문을 피하세요!', '#9ef01a', 95);
+  }
+
+  function trySpawnDumbledore() {
+    if (dumbledore !== null) return;
+    if (dumbledoreCooldown > 0) {
+      dumbledoreCooldown--;
+      return;
+    }
+    if (Math.random() < 0.0032) {
+      dumbledore = {
+        x: canvas.width + 30,
+        y: 88,
+        w: 46,
+        h: 62,
+        vx: -2.64,
+        droppedOrb: false,
+        dropX: 430 + Math.random() * 200,
+        wavePhase: 0
+      };
+      dumbledoreCooldown = 1450;
+    }
+  }
+
+  function spawnAlphabet(x, y, targetChar) {
+    letterSpawnCounter++;
+    const isTarget = (letterSpawnCounter % 2 === 1) || Math.random() < 0.65;
+    let charToSpawn = targetChar;
+
+    if (!isTarget) {
+      const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      do {
+        charToSpawn = alphabet[Math.floor(Math.random() * alphabet.length)];
+      } while (charToSpawn === targetChar);
+    }
+
+    // 기존 알파벳 및 장애물과 겹치지 않도록 가로 간격 확보 및 물 위 회피
+    for (const prev of letters) {
+      if (Math.abs(prev.x - x) < 220) {
+        x = prev.x + 235;
+      }
+    }
+    for (const ob of obstacles) {
+      if (x + 24 + 135 > ob.x && x - 24 - 135 < ob.x + ob.w) {
+        x = ob.x + ob.w + 150;
+      }
+    }
+    if (isOverWater(x, 24, 55)) return;
+
+    letters.push({
+      char: charToSpawn,
+      x: x,
+      y: y,
+      r: 24
+    });
+  }
+
+  function emitBoosterParticles() {
+    const tailX = player.x - 18;
+    const tailY = player.y + 56;
+    const colors = ['#ff3b30', '#ff9500', '#ffcc00', '#fff9c4'];
+    for (let i = 0; i < 3; i++) {
+      boosterParticles.push({
+        x: tailX + (Math.random() - 0.5) * 8,
+        y: tailY + (Math.random() - 0.5) * 10,
+        vx: -(3.2 + Math.random() * 2.5),
+        vy: (Math.random() - 0.5) * 2.2,
+        r: 4 + Math.random() * 5,
+        life: 18 + Math.floor(Math.random() * 8),
+        maxLife: 26,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      });
+    }
+  }
+
+  function update() {
+    if (gameMode !== 'PLAYING') return;
+    frameCount++;
+    if (invulnTimer > 0) invulnTimer--;
+    castleOffset = (castleOffset + gameSpeed * 0.12) % 900;
+
+    stars.forEach(s => {
+      s.x -= s.speed;
+      if (s.x < 0) s.x = canvas.width;
+    });
+
+    const prevBottom = player.y + player.h;
+
+    if (player.boosterTimer > 0) {
+      player.boosterTimer--;
+      player.vy += player.gravity * 0.32;
+      if (player.vy > 1.2) player.vy = 1.2;
+      emitBoosterParticles();
+    } else {
+      player.vy += player.gravity;
+    }
+
+    player.y += player.vy;
+
+    if (player.y < 12) {
+      player.y = 12;
+      if (player.vy < 0) player.vy = 0;
+    }
+
+    for (let i = boosterParticles.length - 1; i >= 0; i--) {
+      const pt = boosterParticles[i];
+      pt.x += pt.vx;
+      pt.y += pt.vy;
+      pt.r *= 0.94;
+      pt.life--;
+      if (pt.life <= 0) boosterParticles.splice(i, 1);
+    }
+
+    for (let i = starParticles.length - 1; i >= 0; i--) {
+      const sp = starParticles[i];
+      sp.x += sp.vx;
+      sp.y += sp.vy;
+      sp.vy += 0.08;
+      sp.rotation += sp.rotSpeed;
+      sp.life--;
+      if (sp.life <= 0) starParticles.splice(i, 1);
+    }
+
+    for (let i = floatingScores.length - 1; i >= 0; i--) {
+      const fs = floatingScores[i];
+      fs.y += fs.vy;
+      fs.life--;
+      if (fs.life <= 0) floatingScores.splice(i, 1);
+    }
+
+    player.onPlatform = false;
+
+    if (player.vy >= 0) {
+      for (const p of platforms) {
+        if (
+          player.x + player.w - 12 > p.x &&
+          player.x + 12 < p.x + p.w &&
+          prevBottom <= p.y + 8 &&
+          player.y + player.h >= p.y
+        ) {
+          player.y = p.y - player.h;
+          player.vy = 0;
+          player.jumpCount = 0;
+          player.boosterTimer = 0;
+          player.onPlatform = true;
+          break;
+        }
+      }
+    }
+
+    // 바닥 착지 및 물웅덩이 추락 판정
+    if (!player.onPlatform) {
+      const playerCenter = player.x + player.w / 2;
+      const overPit = pits.some(pit => playerCenter > pit.x + 12 && playerCenter < pit.x + pit.w - 12);
+
+      if (overPit) {
+        if (player.y + player.h > canvas.height + 15) {
+          // 웅덩이 아래로 빠지면 단어 초기화 없이 안전 위치로 복귀시키고 LIFE만 1 감소
+          player.y = GROUND_Y - player.h - 80;
+          player.vy = 0;
+          player.jumpCount = 1;
+          pits = pits.filter(p => p.x + p.w < player.x - 40 || p.x > player.x + 200);
+          loseLife('검은 호수에 빠졌어요', false);
+          return;
+        }
+      } else if (player.y + player.h >= GROUND_Y) {
+        player.y = GROUND_Y - player.h;
+        player.vy = 0;
+        player.jumpCount = 0;
+        player.boosterTimer = 0;
+      }
+    }
+
+    spawnEntities();
+    trySpawnVoldemort();
+    trySpawnDumbledore();
+
+    obstacles.forEach(o => o.x -= gameSpeed);
+    pits.forEach(p => p.x -= gameSpeed);
+    platforms.forEach(p => p.x -= gameSpeed);
+    letters.forEach(l => {
+      l.x -= gameSpeed;
+      if (isOverWater(l.x, l.r, 12)) {
+        l.y = Math.min(l.y, GROUND_Y - 155);
+      }
+    });
+
+    obstacles = obstacles.filter(o => o.x + o.w > -70);
+    pits = pits.filter(p => p.x + p.w > -70);
+    platforms = platforms.filter(p => p.x + p.w > -70);
+    letters = letters.filter(l => l.x + l.r > -70);
+
+    // 지상 가마솥 / 공중 디멘터 충돌 판정 (단어 리셋 없이 LIFE -1만 적용)
+    for (let idx = obstacles.length - 1; idx >= 0; idx--) {
+      const o = obstacles[idx];
+      if (
+        player.x + 12 < o.x + o.w - 8 &&
+        player.x + player.w - 12 > o.x + 8 &&
+        player.y + 12 < o.y + o.h - 6 &&
+        player.y + player.h - 6 > o.y + 6
+      ) {
+        const reason = o.type === 'cauldron' ? '독약 가마솥에 부딪혔어요' : '디멘터와 부딪혔어요';
+        obstacles.splice(idx, 1);
+        loseLife(reason, false);
+        if (gameMode !== 'PLAYING') return;
+        break;
+      }
+    }
+
+    // 볼드모트 이동 및 아브다카다브라 발사
+    if (voldemort) {
+      voldemort.timer++;
+      voldemort.bobPhase += 0.06;
+      if (voldemort.state === 'ENTERING') {
+        voldemort.x += (voldemort.targetX - voldemort.x) * 0.05;
+        if (Math.abs(voldemort.x - voldemort.targetX) < 3) {
+          voldemort.state = 'CASTING';
+          voldemort.timer = 0;
+        }
+      } else if (voldemort.state === 'CASTING') {
+        if (voldemort.timer === 55 && !voldemort.hasFired) {
+          voldemort.hasFired = true;
+          const spellY = Math.min(GROUND_Y - 40, Math.max(GROUND_Y - 155, player.y + 14));
+          avadaSpells.push({
+            x: voldemort.x - 20,
+            y: spellY,
+            w: 68,
+            h: 18,
+            vx: -(gameSpeed + 2.88)
+          });
+        }
+        if (voldemort.timer > 125) {
+          voldemort.state = 'LEAVING';
+        }
+      } else if (voldemort.state === 'LEAVING') {
+        voldemort.x += 4.2;
+        if (voldemort.x > canvas.width + 100) voldemort = null;
+      }
+    }
+
+    // 아브다카다브라 마법 판정 (맞으면 바로 게임 오버)
+    for (let i = avadaSpells.length - 1; i >= 0; i--) {
+      const sp = avadaSpells[i];
+      sp.x += sp.vx;
+      if (
+        player.x + 10 < sp.x + sp.w - 6 &&
+        player.x + player.w - 10 > sp.x + 6 &&
+        player.y + 10 < sp.y + sp.h - 4 &&
+        player.y + player.h - 4 > sp.y + 4
+      ) {
+        avadaSpells.splice(i, 1);
+        loseLife('아브다카다브라 직격!', true);
+        return;
+      }
+      if (sp.x + sp.w < -70) avadaSpells.splice(i, 1);
+    }
+
+    // 덤블도어 등장 및 생명(LIFE +1) 투하
+    if (dumbledore) {
+      dumbledore.x += dumbledore.vx;
+      dumbledore.wavePhase += 0.07;
+      if (!dumbledore.droppedOrb && dumbledore.x <= dumbledore.dropX) {
+        dumbledore.droppedOrb = true;
+        let dropX = dumbledore.x;
+        if (isOverWater(dropX, 20, 35)) dropX = Math.max(200, dropX - 110);
+        lifeOrbs.push({
+          x: dropX,
+          y: dumbledore.y + 40,
+          targetY: GROUND_Y - 46,
+          r: 20,
+          vy: 2.16,
+          pulse: 0
+        });
+        const cheerMsg = `힘내라 ${playerName}!`;
+        floatingScores.push({
+          x: dumbledore.x + 20,
+          y: dumbledore.y - 22,
+          vy: -0.9,
+          text: cheerMsg,
+          life: 75,
+          maxLife: 75
+        });
+        showBanner(`🧙‍♂️ 덤블도어: "${cheerMsg}"`, '#ffd166', 95);
+      }
+      if (dumbledore.x + dumbledore.w < -70) dumbledore = null;
+    }
+
+    for (let i = lifeOrbs.length - 1; i >= 0; i--) {
+      const orb = lifeOrbs[i];
+      orb.x -= gameSpeed * 1.02;
+      orb.pulse += 0.1;
+      if (orb.y < orb.targetY) orb.y = Math.min(orb.targetY, orb.y + orb.vy);
+
+      const closestX = Math.max(player.x, Math.min(orb.x, player.x + player.w));
+      const closestY = Math.max(player.y, Math.min(orb.y, player.y + player.h));
+      const dx = orb.x - closestX;
+      const dy = orb.y - closestY;
+      if (dx * dx + dy * dy < (orb.r + 6) * (orb.r + 6)) {
+        lifeOrbs.splice(i, 1);
+        sfxCollect();
+        if (lives < maxLives) {
+          lives = Math.min(maxLives, lives + 1);
+          updateLifeUI();
+          addMagicScore(50, orb.x, orb.y - 14, 'LIFE +1 ❤️');
+        } else {
+          addMagicScore(150, orb.x, orb.y - 14, 'MAX LIFE +150 ✨');
+        }
+        emitStarBurst(orb.x, orb.y, false);
+        continue;
+      }
+      if (orb.x + orb.r < -50) lifeOrbs.splice(i, 1);
+    }
+
+    const wordObj = wordList[currentWordIdx];
+    if (!wordObj) return;
+    const expectedChar = wordObj.en[currentLetterIdx];
+
+    for (let i = letters.length - 1; i >= 0; i--) {
+      const l = letters[i];
+      const closestX = Math.max(player.x, Math.min(l.x, player.x + player.w));
+      const closestY = Math.max(player.y, Math.min(l.y, player.y + player.h));
+      const dx = l.x - closestX;
+      const dy = l.y - closestY;
+
+      if (dx * dx + dy * dy < l.r * l.r) {
+        const hitX = l.x;
+        const hitY = l.y;
+        letters.splice(i, 1);
+
+        if (l.char === expectedChar) {
+          currentLetterIdx++;
+          sfxCollect();
+          speakEnglish(l.char);
+          updateHUD();
+
+          const isComplete = currentLetterIdx >= wordObj.en.length;
+          emitStarBurst(hitX, hitY, isComplete);
+          if (isComplete) {
+            addMagicScore(300, hitX, hitY - 15, '+300 주문 완성! ✨');
+          } else {
+            addMagicScore(100, hitX, hitY - 12, '+100 ✨');
+          }
+
+          if (isComplete) {
+            sfxWordClear();
+            const completedWord = wordObj.en;
+            setTimeout(() => speakEnglish(completedWord), 250);
+
+            if (currentWordIdx + 1 >= wordList.length) {
+              draw();
+              triggerClearCelebration();
+              return;
+            } else {
+              currentWordIdx++;
+              startCurrentWord(false, '');
+              return;
+            }
+          }
+        } else {
+          // 다른 알파벳을 먹었을 때도 단어 리셋 없이 LIFE -1만 감소
+          loseLife(`"${l.char}" 대신 "${expectedChar}" 순서예요`, false);
+          if (gameMode !== 'PLAYING') return;
+        }
+      }
+    }
+
+    if (feedbackBanner.timer > 0) feedbackBanner.timer--;
+  }
+
+  function drawStarShape(cx, cy, spikes, outerRadius, innerRadius) {
+    let rot = (Math.PI / 2) * 3;
+    let x = cx;
+    let y = cy;
+    const step = Math.PI / spikes;
+
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - outerRadius);
+    for (let i = 0; i < spikes; i++) {
+      x = cx + Math.cos(rot) * outerRadius;
+      y = cy + Math.sin(rot) * outerRadius;
+      ctx.lineTo(x, y);
+      rot += step;
+
+      x = cx + Math.cos(rot) * innerRadius;
+      y = cy + Math.sin(rot) * innerRadius;
+      ctx.lineTo(x, y);
+      rot += step;
+    }
+    ctx.lineTo(cx, cy - outerRadius);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawConceptEnvironment() {
+    // 콘셉트 일러스트 톤: 깊은 밤하늘 + 별빛 + 보름달 + 원경 산맥 + 호그와트 성
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+    skyGrad.addColorStop(0, '#070b1e');
+    skyGrad.addColorStop(0.55, '#131d42');
+    skyGrad.addColorStop(1, '#23325e');
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, canvas.width, GROUND_Y);
+
+    // 원경 푸른 산맥 실루엣
+    ctx.fillStyle = '#15223d';
+    ctx.beginPath();
+    ctx.moveTo(0, GROUND_Y);
+    ctx.lineTo(0, GROUND_Y - 125);
+    ctx.lineTo(150, GROUND_Y - 175);
+    ctx.lineTo(320, GROUND_Y - 115);
+    ctx.lineTo(520, GROUND_Y - 185);
+    ctx.lineTo(720, GROUND_Y - 120);
+    ctx.lineTo(900, GROUND_Y - 155);
+    ctx.lineTo(900, GROUND_Y);
+    ctx.closePath();
+    ctx.fill();
+
+    // 보름달 + 후광
+    ctx.save();
+    ctx.fillStyle = '#fff9db';
+    ctx.shadowColor = '#ffd166';
+    ctx.shadowBlur = 28;
+    ctx.beginPath();
+    ctx.arc(785, 76, 30, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // 반짝이는 별빛
+    stars.forEach(s => {
+      const alpha = 0.35 + 0.65 * Math.abs(Math.sin(frameCount * 0.04 + s.twinkle));
+      ctx.fillStyle = `rgba(255, 250, 215, ${alpha})`;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    drawHogwartsSilhouette(-castleOffset);
+    drawHogwartsSilhouette(900 - castleOffset);
+
+    // 성벽 돌길 바닥 (콘셉트 일러스트 스타일의 석재 블록 + 금빛 테두리)
+    const stoneGrad = ctx.createLinearGradient(0, GROUND_Y, 0, canvas.height);
+    stoneGrad.addColorStop(0, '#464a66');
+    stoneGrad.addColorStop(0.35, '#2b2f45');
+    stoneGrad.addColorStop(1, '#161929');
+    ctx.fillStyle = stoneGrad;
+    ctx.fillRect(0, GROUND_Y, canvas.width, canvas.height - GROUND_Y);
+
+    // 돌벽 가로/세로 라인 디테일
+    ctx.strokeStyle = 'rgba(20, 24, 42, 0.65)';
+    ctx.lineWidth = 1.5;
+    for (let row = 0; row < 2; row++) {
+      const ry = GROUND_Y + 18 + row * 22;
+      ctx.beginPath();
+      ctx.moveTo(0, ry);
+      ctx.lineTo(canvas.width, ry);
+      ctx.stroke();
+      const offset = (row % 2) * 24 - ((frameCount * gameSpeed) % 48);
+      for (let bx = offset; bx < canvas.width; bx += 48) {
+        ctx.beginPath();
+        ctx.moveTo(bx, ry - 18);
+        ctx.lineTo(bx, ry);
+        ctx.stroke();
+      }
+    }
+
+    ctx.strokeStyle = '#ffd166';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, GROUND_Y);
+    ctx.lineTo(canvas.width, GROUND_Y);
+    ctx.stroke();
+  }
+
+  function draw() {
+    drawConceptEnvironment();
+
+    // 검은 호수 웅덩이 (깊고 선명한 수면 + 물결)
+    pits.forEach(p => {
+      ctx.fillStyle = '#070b1e';
+      ctx.fillRect(p.x, GROUND_Y - 2, p.w, canvas.height - GROUND_Y + 4);
+
+      const waterGrad = ctx.createLinearGradient(0, GROUND_Y + 14, 0, canvas.height);
+      waterGrad.addColorStop(0, '#1d84b5');
+      waterGrad.addColorStop(0.5, '#12507a');
+      waterGrad.addColorStop(1, '#09243d');
+      ctx.fillStyle = waterGrad;
+      ctx.fillRect(p.x, GROUND_Y + 14, p.w, canvas.height - GROUND_Y - 14);
+
+      ctx.strokeStyle = '#ffd166';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(p.x, GROUND_Y);
+      ctx.lineTo(p.x, canvas.height);
+      ctx.moveTo(p.x + p.w, GROUND_Y);
+      ctx.lineTo(p.x + p.w, canvas.height);
+      ctx.stroke();
+
+      const waveShift = Math.sin(frameCount * 0.14) * 4;
+      ctx.strokeStyle = '#90e0ef';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(p.x + 8, GROUND_Y + 24 + waveShift * 0.4);
+      ctx.lineTo(p.x + p.w - 8, GROUND_Y + 24 - waveShift * 0.4);
+      ctx.moveTo(p.x + 14, GROUND_Y + 40 - waveShift * 0.4);
+      ctx.lineTo(p.x + p.w - 14, GROUND_Y + 40 + waveShift * 0.4);
+      ctx.stroke();
+    });
+
+    // 공중 부양 발판
+    platforms.forEach(p => {
+      ctx.save();
+      ctx.fillStyle = '#4c2a85';
+      ctx.fillRect(p.x, p.y, p.w, p.h);
+      ctx.strokeStyle = '#ffd166';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(p.x, p.y, p.w, p.h);
+      ctx.fillStyle = 'rgba(255, 209, 102, 0.35)';
+      ctx.fillRect(p.x + 10, p.y + p.h + 3, p.w - 20, 4);
+      ctx.restore();
+    });
+
+    // 기존 장애물(독약 가마솥 & 디멘터) 유지 + 일러스트 톤 광채 강화
+    obstacles.forEach(o => {
+      if (o.type === 'cauldron') drawCauldron(o.x, o.y, o.w, o.h);
+      else if (o.type === 'dementor') drawDementor(o.x, o.y, o.w, o.h);
+    });
+
+    // 덤블도어 & 생명 오브
+    drawDumbledoreAndOrbs();
+
+    // 볼드모트 & 아브다카다브라 마법
+    drawVoldemortAndSpells();
+
+    // 골든 스니치 알파벳
+    letters.forEach(l => {
+      drawGoldenSnitch(l.x, l.y, l.r, l.char);
+    });
+
+    // 부스터 파티클
+    boosterParticles.forEach(pt => {
+      ctx.save();
+      ctx.globalAlpha = pt.life / pt.maxLife;
+      ctx.fillStyle = pt.color;
+      ctx.shadowColor = '#ff9500';
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    // 황금 별빛 파티클
+    starParticles.forEach(sp => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
+      ctx.translate(sp.x, sp.y);
+      ctx.rotate(sp.rotation);
+      ctx.fillStyle = sp.color;
+      ctx.shadowColor = '#ffd166';
+      ctx.shadowBlur = 14;
+      drawStarShape(0, 0, 4, sp.size, sp.size * 0.42);
+      ctx.restore();
+    });
+
+    if (!(invulnTimer > 0 && Math.floor(invulnTimer / 5) % 2 === 0)) {
+      drawWizardCharacter(player.x, player.y);
+    }
+
+    // 획득 점수 팝업 텍스트
+    floatingScores.forEach(fs => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, fs.life / fs.maxLife);
+      ctx.font = '900 21px "Noto Sans KR", sans-serif';
+      ctx.fillStyle = '#fff3b0';
+      ctx.strokeStyle = '#7b241c';
+      ctx.lineWidth = 3.5;
+      ctx.textAlign = 'center';
+      ctx.strokeText(fs.text, fs.x, fs.y);
+      ctx.fillText(fs.text, fs.x, fs.y);
+      ctx.restore();
+    });
+
+    if (feedbackBanner.timer > 0) {
+      ctx.save();
+      ctx.font = '800 20px "Noto Sans KR", sans-serif';
+      ctx.fillStyle = feedbackBanner.color;
+      ctx.shadowColor = '#000';
+      ctx.shadowBlur = 8;
+      ctx.textAlign = 'center';
+      ctx.fillText(feedbackBanner.text, canvas.width / 2, 40);
+      ctx.restore();
+    }
+
+    if (gameMode === 'VOLDEMORT_OVER') {
+      drawVoldemortLaughOverlay();
+    } else if (gameMode === 'CLEAR_CELEBRATION') {
+      drawHeroLaughOverlay();
+    }
+  }
+
+  function drawHogwartsSilhouette(offsetX) {
+    ctx.fillStyle = '#101733';
+    ctx.fillRect(offsetX + 140, GROUND_Y - 115, 126, 115);
+    ctx.fillRect(offsetX + 165, GROUND_Y - 172, 32, 57);
+    ctx.beginPath();
+    ctx.moveTo(offsetX + 161, GROUND_Y - 172);
+    ctx.lineTo(offsetX + 181, GROUND_Y - 216);
+    ctx.lineTo(offsetX + 201, GROUND_Y - 172);
+    ctx.fill();
+
+    ctx.fillRect(offsetX + 228, GROUND_Y - 150, 26, 35);
+    ctx.beginPath();
+    ctx.moveTo(offsetX + 224, GROUND_Y - 150);
+    ctx.lineTo(offsetX + 241, GROUND_Y - 185);
+    ctx.lineTo(offsetX + 258, GROUND_Y - 150);
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(255, 209, 102, 0.42)';
+    ctx.fillRect(offsetX + 177, GROUND_Y - 144, 7, 12);
+    ctx.fillRect(offsetX + 158, GROUND_Y - 84, 8, 14);
+    ctx.fillRect(offsetX + 198, GROUND_Y - 84, 8, 14);
+    ctx.fillRect(offsetX + 237, GROUND_Y - 128, 6, 10);
+  }
+
+  function drawCauldron(x, y, w, h) {
+    ctx.save();
+    const bubble = Math.sin(frameCount * 0.2) * 3.5;
+
+    ctx.fillStyle = '#57ff3a';
+    ctx.shadowColor = '#57ff3a';
+    ctx.shadowBlur = 16;
+    ctx.beginPath();
+    ctx.arc(x + 16, y + 5 + bubble, 8.5, 0, Math.PI * 2);
+    ctx.arc(x + 35, y + 3 - bubble, 10, 0, Math.PI * 2);
+    ctx.arc(x + 26, y - 7 + bubble * 0.5, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    ctx.fillStyle = '#2d3748';
+    ctx.strokeStyle = '#ffd166';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(x + w / 2, y + 32, 22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#4a5568';
+    ctx.fillRect(x + 4, y + 12, w - 8, 8);
+    ctx.strokeRect(x + 4, y + 12, w - 8, 8);
+
+    ctx.fillStyle = '#ffd166';
+    ctx.beginPath();
+    ctx.arc(x + w / 2, y + 33, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillRect(x + w / 2 - 4, y + 39, 8, 4);
+
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillRect(x + 10, y + 50, 8, 6);
+    ctx.fillRect(x + w - 18, y + 50, 8, 6);
+    ctx.restore();
+  }
+
+  function drawDementor(x, y, w, h) {
+    ctx.save();
+    const floatY = Math.sin(frameCount * 0.14) * 6;
+
+    ctx.shadowColor = '#f72585';
+    ctx.shadowBlur = 16;
+
+    ctx.fillStyle = '#3c1642';
+    ctx.strokeStyle = '#e0aaff';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(x + 24, y + 16 + floatY, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(x + 10, y + 17 + floatY);
+    ctx.lineTo(x + 50, y + 22 + floatY);
+    ctx.lineTo(x + 58, y + 46 + floatY);
+    ctx.lineTo(x + 40, y + 36 + floatY);
+    ctx.lineTo(x + 30, y + 54 + floatY);
+    ctx.lineTo(x + 18, y + 41 + floatY);
+    ctx.lineTo(x + 6, y + 50 + floatY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.shadowBlur = 0;
+
+    ctx.strokeStyle = '#f8f9fa';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(x + 10, y + 26 + floatY);
+    ctx.lineTo(x - 4, y + 30 + floatY);
+    ctx.stroke();
+
+    ctx.fillStyle = '#ff4d6d';
+    ctx.fillRect(x + 16, y + 13 + floatY, 5.5, 4);
+    ctx.fillRect(x + 25, y + 13 + floatY, 5.5, 4);
+    ctx.restore();
+  }
+
+  function drawVoldemortAndSpells() {
+    if (voldemort) {
+      const vx = voldemort.x;
+      const vy = voldemort.y + Math.sin(voldemort.bobPhase) * 6;
+      ctx.save();
+
+      ctx.fillStyle = 'rgba(112, 224, 0, 0.16)';
+      ctx.beginPath();
+      ctx.arc(vx + 34, vy + 48, 52, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#0d1112';
+      ctx.strokeStyle = '#70e000';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(vx + 34, vy + 24);
+      ctx.lineTo(vx + 4, vy + 94);
+      ctx.lineTo(vx + 64, vy + 94);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#dce5df';
+      ctx.beginPath();
+      ctx.arc(vx + 34, vy + 18, 16, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#e63946';
+      ctx.beginPath();
+      ctx.arc(vx + 28, vy + 17, 2.8, 0, Math.PI * 2);
+      ctx.arc(vx + 38, vy + 17, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#f1faee';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(vx + 16, vy + 48);
+      ctx.lineTo(vx - 18, vy + 38);
+      ctx.stroke();
+
+      ctx.fillStyle = '#70e000';
+      ctx.shadowColor = '#70e000';
+      ctx.shadowBlur = 18;
+      ctx.beginPath();
+      ctx.arc(vx - 20, vy + 38, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    for (const sp of avadaSpells) {
+      ctx.save();
+      ctx.fillStyle = '#70e000';
+      ctx.shadowColor = '#38b000';
+      ctx.shadowBlur = 18;
+      ctx.beginPath();
+      ctx.roundRect(sp.x, sp.y, sp.w, sp.h, 8);
+      ctx.fill();
+
+      ctx.fillStyle = '#e9ffdb';
+      ctx.fillRect(sp.x + 6, sp.y + 5, sp.w - 12, sp.h - 10);
+
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#ccff33';
+      ctx.font = '800 12px "Noto Sans KR", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('아브다카다브라!', sp.x + sp.w / 2, sp.y - 6);
+      ctx.restore();
+    }
+  }
+
+  function drawDumbledoreAndOrbs() {
+    if (dumbledore) {
+      const dx = dumbledore.x;
+      const dy = dumbledore.y + Math.sin(dumbledore.wavePhase) * 6;
+      ctx.save();
+
+      // 이름표: 덤블도어
+      ctx.font = '800 12px "Noto Sans KR", sans-serif';
+      const tagText = '덤블도어';
+      const tagW = ctx.measureText(tagText).width + 14;
+      const tagX = dx + 23 - tagW / 2;
+      const tagY = dy - 36;
+      ctx.fillStyle = 'rgba(25, 14, 52, 0.88)';
+      ctx.strokeStyle = '#ffd166';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.roundRect(tagX, tagY, tagW, 18, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#fff3b0';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(tagText, dx + 23, tagY + 9.5);
+
+      // 하트를 떨어뜨린 직후 말풍선: "힘내라 [유저 이름]!"
+      if (dumbledore.droppedOrb) {
+        const bubbleText = `힘내라 ${playerName}!`;
+        ctx.font = '900 13px "Noto Sans KR", sans-serif';
+        const bw = ctx.measureText(bubbleText).width + 18;
+        const bh = 24;
+        const bx = dx + 23 - bw / 2;
+        const by = dy - 64;
+
+        ctx.fillStyle = '#fff9db';
+        ctx.strokeStyle = '#c59b27';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bw, bh, 9);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#2b124c';
+        ctx.fillText(bubbleText, dx + 23, by + bh / 2 + 0.5);
+      }
+
+      ctx.fillStyle = '#5a189a';
+      ctx.beginPath();
+      ctx.moveTo(dx + 23, dy + 18);
+      ctx.lineTo(dx + 4, dy + 62);
+      ctx.lineTo(dx + 42, dy + 62);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#ffddb3';
+      ctx.beginPath();
+      ctx.arc(dx + 23, dy + 14, 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#f8f9fa';
+      ctx.beginPath();
+      ctx.moveTo(dx + 14, dy + 18);
+      ctx.lineTo(dx + 23, dy + 44);
+      ctx.lineTo(dx + 32, dy + 18);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#3c096c';
+      ctx.beginPath();
+      ctx.moveTo(dx + 8, dy + 8);
+      ctx.lineTo(dx + 23, dy - 16);
+      ctx.lineTo(dx + 38, dy + 8);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    for (const orb of lifeOrbs) {
+      const scale = 1 + Math.sin(orb.pulse) * 0.1;
+      ctx.save();
+      ctx.translate(orb.x, orb.y);
+      ctx.scale(scale, scale);
+      ctx.font = '24px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('❤️', 0, 1);
+      ctx.restore();
+    }
+  }
+
+  function drawGoldenSnitch(x, y, r, char) {
+    ctx.save();
+    const flap = Math.sin(frameCount * 0.32) * 9;
+    ctx.strokeStyle = '#fff9db';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(x - r + 2, y - 4);
+    ctx.quadraticCurveTo(x - r - 18, y - 20 + flap, x - r - 23, y - 5 + flap);
+    ctx.moveTo(x + r - 2, y - 4);
+    ctx.quadraticCurveTo(x + r + 18, y - 20 + flap, x + r + 23, y - 5 + flap);
+    ctx.stroke();
+
+    const grad = ctx.createRadialGradient(x - 5, y - 5, 3, x, y, r);
+    grad.addColorStop(0, '#fff9db');
+    grad.addColorStop(0.55, '#ffd166');
+    grad.addColorStop(1, '#d97706');
+
+    ctx.shadowColor = '#ffd166';
+    ctx.shadowBlur = 16;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#fff3b0';
+    ctx.stroke();
+
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#141936';
+    ctx.font = '900 24px "Noto Sans KR", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(char, x, y + 1);
+    ctx.restore();
+  }
+
+  function drawWizardCharacter(x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(1.65, 1.65);
+
+    const capeWave = Math.sin(frameCount * 0.3) * 3;
+    ctx.fillStyle = '#1c1c24';
+    ctx.beginPath();
+    ctx.moveTo(10, 18);
+    ctx.lineTo(-4, 36 + capeWave);
+    ctx.lineTo(26, 36);
+    ctx.lineTo(24, 18);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#c0392b';
+    ctx.fillRect(10, 17, 16, 5);
+    ctx.fillStyle = '#ffd166';
+    ctx.fillRect(14, 17, 4, 5);
+    ctx.fillRect(21, 17, 3, 5);
+    ctx.fillStyle = '#c0392b';
+    ctx.fillRect(2, 19 + capeWave * 0.5, 9, 4);
+
+    ctx.fillStyle = '#ffddb3';
+    ctx.fillRect(11, 4, 15, 13);
+
+    if (selectedChar === 'harry') {
+      ctx.fillStyle = '#1b1b1b';
+      ctx.fillRect(9, 1, 18, 6);
+      ctx.fillRect(9, 4, 4, 9);
+      ctx.fillStyle = '#e74c3c';
+      ctx.fillRect(20, 5, 2, 3);
+      ctx.strokeStyle = '#2c3e50';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(18, 8, 5, 4);
+    } else if (selectedChar === 'hermione') {
+      ctx.fillStyle = '#6e2c00';
+      ctx.fillRect(8, 1, 19, 6);
+      ctx.fillRect(6, 4, 6, 17 + capeWave * 0.3);
+      ctx.fillRect(9, 14, 4, 6);
+      ctx.fillStyle = '#2c3e50';
+      ctx.fillRect(20, 9, 2.5, 2.5);
+    } else if (selectedChar === 'ron') {
+      ctx.fillStyle = '#d35400';
+      ctx.fillRect(9, 1, 18, 6);
+      ctx.fillRect(9, 4, 4, 9);
+      ctx.fillStyle = '#2c3e50';
+      ctx.fillRect(20, 9, 2.5, 2.5);
+      ctx.fillStyle = '#ba4a00';
+      ctx.fillRect(17, 12, 1.5, 1.5);
+      ctx.fillRect(21, 13, 1.5, 1.5);
+    }
+
+    ctx.fillStyle = '#8d6e63';
+    ctx.fillRect(25, 22, 12, 3);
+    ctx.fillStyle = '#fff3b0';
+    ctx.beginPath();
+    ctx.arc(38, 23.5, 2.5 + Math.sin(frameCount * 0.4), 0, Math.PI * 2);
+    ctx.fill();
+
+    if (player.jumpCount > 0) {
+      ctx.fillStyle = '#6e2c00';
+      ctx.fillRect(-6, 34, 44, 3);
+      ctx.fillStyle = '#ffd166';
+      ctx.beginPath();
+      ctx.moveTo(-6, 35);
+      ctx.lineTo(-16, 30);
+      ctx.lineTo(-14, 40);
+      ctx.closePath();
+      ctx.fill();
+
+      if (player.boosterTimer > 0) {
+        const flameLen = 12 + Math.sin(frameCount * 0.9) * 5;
+        ctx.fillStyle = '#ff5722';
+        ctx.beginPath();
+        ctx.moveTo(-15, 32);
+        ctx.lineTo(-15 - flameLen, 35);
+        ctx.lineTo(-15, 38);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#ffeb3b';
+        ctx.beginPath();
+        ctx.moveTo(-15, 33.5);
+        ctx.lineTo(-15 - flameLen * 0.6, 35);
+        ctx.lineTo(-15, 36.5);
+        ctx.closePath();
+        ctx.fill();
+      }
+    } else {
+      const step = Math.floor(frameCount / 6) % 2 === 0;
+      ctx.fillStyle = '#2c3e50';
+      if (step) {
+        ctx.fillRect(12, 36, 4, 10);
+        ctx.fillRect(20, 36, 4, 5);
+      } else {
+        ctx.fillRect(12, 36, 4, 5);
+        ctx.fillRect(20, 36, 4, 10);
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function drawVoldemortLaughOverlay() {
+    const elapsed = performance.now() - endStartTime;
+    const t = elapsed * 0.015;
+    const bounce = Math.abs(Math.sin(t)) * 12;
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2 - 22;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(7, 14, 8, 0.92)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = '#dce5df';
+    ctx.shadowColor = '#70e000';
+    ctx.shadowBlur = 24;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy - 12 - bounce * 0.3, 56, 70, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    ctx.fillStyle = '#e63946';
+    ctx.beginPath();
+    ctx.arc(cx - 20, cy - 18, 9, 0, Math.PI * 2);
+    ctx.arc(cx + 20, cy - 18, 9, 0, Math.PI * 2);
+    ctx.fill();
+
+    const mouthH = 14 + bounce;
+    ctx.fillStyle = '#1d0508';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 24, 30, mouthH, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#9ef01a';
+    ctx.font = '900 28px "Noto Sans KR", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('크하하하하!!', cx, cy - 105 - bounce);
+
+    ctx.fillStyle = '#ff4d6d';
+    ctx.font = '900 38px "Cinzel", "Noto Sans KR", serif';
+    ctx.fillText('GAME OVER', cx, canvas.height - 82);
+
+    const sec = Math.max(0, Math.ceil((3000 - elapsed) / 1000));
+    ctx.fillStyle = '#e9ffdb';
+    ctx.font = '700 17px "Noto Sans KR", sans-serif';
+    ctx.fillText(`${sec}초 후 초기 화면으로 돌아갑니다...`, cx, canvas.height - 40);
+    ctx.restore();
+  }
+
+  function drawHeroLaughOverlay() {
+    const elapsed = performance.now() - endStartTime;
+    const t = elapsed * 0.015;
+    const bounce = Math.abs(Math.sin(t)) * 12;
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2 - 25;
+
+    const charLabels = {
+      harry: { name: '해리포터', hair: '#1b1b1b', glasses: true },
+      hermione: { name: '헤르미온느', hair: '#6e2c00', glasses: false },
+      ron: { name: '론 위즐리', hair: '#d35400', glasses: false }
+    };
+    const info = charLabels[selectedChar] || charLabels.harry;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(18, 22, 54, 0.92)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const headY = cy - 14 - bounce * 0.35;
+    ctx.fillStyle = '#ffddb3';
+    ctx.shadowColor = '#ffd166';
+    ctx.shadowBlur = 22;
+    ctx.beginPath();
+    ctx.arc(cx, headY, 58, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    ctx.fillStyle = info.hair;
+    ctx.beginPath();
+    ctx.arc(cx, headY - 10, 60, Math.PI, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#1b2631';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(cx - 20, headY - 6, 9, Math.PI * 1.15, Math.PI * 1.85);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx + 20, headY - 6, 9, Math.PI * 1.15, Math.PI * 1.85);
+    ctx.stroke();
+
+    if (info.glasses) {
+      ctx.strokeStyle = '#111';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(cx - 33, headY - 14, 24, 15);
+      ctx.strokeRect(cx + 9, headY - 14, 24, 15);
+    }
+
+    ctx.fillStyle = '#e63946';
+    ctx.beginPath();
+    ctx.arc(cx, headY + 14, 20 + bounce * 0.3, 0, Math.PI);
+    ctx.fill();
+
+    ctx.fillStyle = '#ffd166';
+    ctx.font = '900 28px "Noto Sans KR", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('와하하하!!', cx, cy - 102 - bounce);
+
+    ctx.fillStyle = '#72efdd';
+    ctx.font = '900 36px "Noto Sans KR", sans-serif';
+    ctx.fillText(`수고했어 ${playerName}!`, cx, canvas.height - 82);
+
+    const sec = Math.max(0, Math.ceil((5000 - elapsed) / 1000));
+    ctx.fillStyle = '#f8f4e3';
+    ctx.font = '700 17px "Noto Sans KR", sans-serif';
+    ctx.fillText(`최종 점수: ${magicScore.toLocaleString()}점 · ${sec}초 후 초기 화면으로 돌아갑니다...`, cx, canvas.height - 40);
+    ctx.restore();
+  }
+
+  function gameLoop() {
+    if (gameMode === 'SETUP') return;
+    if (gameMode === 'PLAYING') {
+      update();
+    }
+    draw();
+    if (gameMode === 'PLAYING' || gameMode === 'VOLDEMORT_OVER' || gameMode === 'CLEAR_CELEBRATION') {
+      animId = requestAnimationFrame(gameLoop);
+    }
+  }
+
+  function showClearScreen() {
+    clearEndTimers();
+    if (animId) cancelAnimationFrame(animId);
+    animId = null;
+    document.getElementById('game-panel').style.display = 'none';
+    const clearPanel = document.getElementById('clear-panel');
+    clearPanel.style.display = 'block';
+
+    document.getElementById('clear-title').textContent = `🏆 ${playerName} 마법사, 모든 주문을 완성했어요!`;
+    document.getElementById('final-score-display').textContent = `✨ 최종 마법 점수: ${magicScore.toLocaleString()}점`;
+
+    const list = document.getElementById('review-list');
+    list.innerHTML = '';
+    wordList.forEach(item => {
+      const li = document.createElement('li');
+      li.className = 'review-item';
+      li.innerHTML = `<span>${item.en}</span> - ${item.ko} 🔊`;
+      li.onclick = () => speakEnglish(item.en);
+      list.appendChild(li);
+    });
+  }
+</script>
+</body>
+</html>
