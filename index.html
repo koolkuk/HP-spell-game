@@ -1,0 +1,1901 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Hogwarts Spelling Runner</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Sans+KR:wght@400;700;900&display=swap');
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: radial-gradient(circle at top, #181c36 0%, #090b16 100%);
+    color: #f8f4e3;
+    font-family: 'Noto Sans KR', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  #game-container {
+    width: 100%;
+    max-width: 960px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .title-banner {
+    font-family: 'Cinzel', 'Noto Sans KR', serif;
+    font-size: clamp(1.3rem, 3vw, 2rem);
+    font-weight: 900;
+    color: #ffd166;
+    text-shadow: 0 0 14px rgba(255, 209, 102, 0.65);
+    margin: 0 0 10px 0;
+    letter-spacing: 1px;
+    text-align: center;
+  }
+
+  /* Setup Screen */
+  #setup-screen {
+    width: 100%;
+    background: rgba(20, 25, 52, 0.92);
+    border: 2px solid #c59b27;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .setup-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .setup-label {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: #ffd166;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .option-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 10px;
+  }
+
+  .select-btn {
+    background: #1f274d;
+    border: 2px solid #48548c;
+    color: #e6e9f8;
+    border-radius: 12px;
+    padding: 10px 8px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .select-btn span.sub {
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: #aeb8e6;
+  }
+
+  .select-btn.active {
+    background: linear-gradient(135deg, #3b2d6b, #53388f);
+    border-color: #ffd166;
+    color: #ffd166;
+    box-shadow: 0 0 12px rgba(255, 209, 102, 0.4);
+  }
+
+  #player-name-input {
+    width: 100%;
+    max-width: 340px;
+    background: #121733;
+    border: 1.5px solid #48548c;
+    border-radius: 10px;
+    color: #fff;
+    padding: 10px 12px;
+    font-size: 0.98rem;
+    font-weight: 700;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  #player-name-input:focus {
+    border-color: #ffd166;
+    box-shadow: 0 0 8px rgba(255, 209, 102, 0.35);
+  }
+
+  .word-builder-box {
+    background: rgba(16, 21, 44, 0.85);
+    border: 1.5px solid #3c487d;
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .word-add-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 8px;
+  }
+
+  @media (max-width: 600px) {
+    .word-add-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .word-field {
+    background: #121733;
+    border: 1.5px solid #48548c;
+    border-radius: 9px;
+    color: #fff;
+    padding: 8px 10px;
+    font-size: 0.92rem;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .word-field:focus {
+    border-color: #ffd166;
+  }
+
+  .add-word-btn {
+    background: #2b6cb0;
+    border: 1px solid #63b3ed;
+    color: #fff;
+    border-radius: 9px;
+    padding: 8px 14px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .word-chips-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    max-height: 125px;
+    overflow-y: auto;
+    padding: 4px 2px;
+  }
+
+  .word-tag {
+    background: #253061;
+    border: 1px solid #6577c9;
+    color: #f8f4e3;
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .word-tag .remove-x {
+    color: #ff8fa3;
+    cursor: pointer;
+    font-weight: 900;
+    font-size: 0.92rem;
+  }
+
+  .word-input-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .preset-chip {
+    background: #273263;
+    border: 1px solid #5969b3;
+    color: #dbe2ff;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  .preset-chip:hover {
+    background: #384685;
+  }
+
+  #start-btn {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #130f05;
+    border: none;
+    border-radius: 14px;
+    padding: 14px;
+    font-size: 1.15rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.45);
+    transition: transform 0.12s ease;
+  }
+
+  #start-btn:active {
+    transform: scale(0.98);
+  }
+
+  /* Play Screen */
+  #play-screen {
+    width: 100%;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  #hud-bar {
+    width: 100%;
+    background: rgba(18, 22, 46, 0.92);
+    border: 1.5px solid #c59b27;
+    border-radius: 12px;
+    padding: 8px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  #life-display {
+    color: #ff6b6b;
+    font-size: 1rem;
+    letter-spacing: 1px;
+  }
+
+  #score-display {
+    color: #ffd166;
+  }
+
+  #progress-display {
+    color: #72efdd;
+  }
+
+  #target-word-panel {
+    width: 100%;
+    background: rgba(28, 34, 68, 0.95);
+    border: 1.5px solid #5969b3;
+    border-radius: 12px;
+    padding: 8px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  #meaning-box {
+    font-size: 1.15rem;
+    font-weight: 900;
+    color: #ffe699;
+  }
+
+  #letter-slots {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .letter-slot {
+    width: 30px;
+    height: 36px;
+    border-radius: 8px;
+    background: #141936;
+    border: 2px solid #48548c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    font-weight: 900;
+    color: #6c78b5;
+  }
+
+  .letter-slot.filled {
+    background: #3d2e75;
+    border-color: #ffd166;
+    color: #ffd166;
+    box-shadow: 0 0 8px rgba(255, 209, 102, 0.45);
+  }
+
+  .letter-slot.next {
+    border-color: #4cc9f0;
+    animation: pulseBorder 1s infinite;
+  }
+
+  @keyframes pulseBorder {
+    0%, 100% { box-shadow: 0 0 0 rgba(76, 201, 240, 0); }
+    50% { box-shadow: 0 0 10px rgba(76, 201, 240, 0.7); }
+  }
+
+  .hud-btn {
+    background: #2b356b;
+    border: 1px solid #6b7cd1;
+    color: #fff;
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  #canvas-wrapper {
+    position: relative;
+    width: 100%;
+    border: 2.5px solid #c59b27;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #0c1026;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: manipulation;
+  }
+
+  .controls-hint {
+    font-size: 0.85rem;
+    color: #b7c2f0;
+    text-align: center;
+  }
+
+  /* Clear Modal */
+  #clear-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(10, 12, 28, 0.88);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    text-align: center;
+    padding: 20px;
+    z-index: 20;
+  }
+
+  #clear-overlay h2 {
+    font-family: 'Cinzel', 'Noto Sans KR', serif;
+    color: #ffd166;
+    font-size: 2rem;
+    margin: 0;
+  }
+</style>
+</head>
+<body>
+
+<div id="game-container">
+  <h1 class="title-banner">⚡ HOGWARTS SPELLING RUNNER ⚡</h1>
+
+  <!-- 초기 설정 화면 -->
+  <div id="setup-screen">
+    <div class="setup-section">
+      <div class="setup-label">1. 플레이어 이름 & 마법사 캐릭터 선택</div>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+        <input type="text" id="player-name-input" maxlength="12" placeholder="플레이어 이름 입력 (예: 해리)" value="해리">
+      </div>
+      <div class="option-grid" id="char-options">
+        <button type="button" class="select-btn active" data-char="harry" data-default-name="해리 포터">
+          <span>⚡ 해리 포터</span>
+          <span class="sub">균형 잡힌 3단 점프</span>
+        </button>
+        <button type="button" class="select-btn" data-char="hermione" data-default-name="헤르미온느">
+          <span>📚 헤르미온느</span>
+          <span class="sub">높은 마법 도약력</span>
+        </button>
+        <button type="button" class="select-btn" data-char="ron" data-default-name="론 위즐리">
+          <span>🦁 론 위즐리</span>
+          <span class="sub">경쾌한 체공 부스터</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="setup-section">
+      <div class="setup-label">2. 난이도 & 목숨(LIFE) 설정</div>
+      <div class="option-grid" id="diff-options">
+        <button type="button" class="select-btn active" data-diff="EASY">
+          <span>🟢 EASY</span>
+          <span class="sub">LIFE 10개 · 여유로운 속도</span>
+        </button>
+        <button type="button" class="select-btn" data-diff="NORMAL">
+          <span>🟡 NORMAL</span>
+          <span class="sub">LIFE 5개 · 표준 속도</span>
+        </button>
+        <button type="button" class="select-btn" data-diff="HARD">
+          <span>🔴 HARD</span>
+          <span class="sub">LIFE 3개 · 빠른 속도</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="setup-section">
+      <div class="setup-label">3. 목표 단어 개수</div>
+      <div class="option-grid" id="count-options">
+        <button type="button" class="select-btn" data-count="3"><span>3 단어</span><span class="sub">가볍게 워밍업</span></button>
+        <button type="button" class="select-btn active" data-count="5"><span>5 단어</span><span class="sub">기본 마법 수업</span></button>
+        <button type="button" class="select-btn" data-count="8"><span>8 단어</span><span class="sub">실전 마법 시험</span></button>
+        <button type="button" class="select-btn" data-count="10"><span>10 단어</span><span class="sub">마스터 도전</span></button>
+      </div>
+    </div>
+
+    <div class="setup-section">
+      <div class="setup-label">4. 영단어 설정</div>
+      <div class="word-builder-box">
+        <div class="word-input-row">
+          <span style="font-size:0.82rem; color:#aeb8e6;">세트 불러오기:</span>
+          <button type="button" class="preset-chip" data-preset="magic">마법학교 기본</button>
+          <button type="button" class="preset-chip" data-preset="elementary">초등 필수 영단어</button>
+          <button type="button" class="preset-chip" data-preset="animals">동물 & 자연</button>
+        </div>
+
+        <div class="word-add-row">
+          <input type="text" id="new-eng-input" class="word-field" placeholder="영단어 입력 (예: PHOENIX)">
+          <input type="text" id="new-kor-input" class="word-field" placeholder="뜻 입력 (예: 불사조)">
+          <button type="button" id="add-word-btn" class="add-word-btn">+ 단어 추가</button>
+        </div>
+
+        <div class="word-chips-wrap" id="word-chips-container"></div>
+      </div>
+    </div>
+
+    <button type="button" id="start-btn">✨ 마법 달리기 시작하기 ✨</button>
+  </div>
+
+  <!-- 게임 플레이 화면 -->
+  <div id="play-screen">
+    <div id="hud-bar">
+      <div class="hud-group">
+        <span id="diff-badge">EASY</span>
+        <span id="life-display">❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️ (10/10)</span>
+      </div>
+      <div class="hud-group">
+        <span id="score-display">✨ 마법 점수: 0</span>
+        <span id="progress-display">📖 단어: 0 / 5</span>
+        <button type="button" class="hud-btn" id="speak-btn">🔊 발음</button>
+        <button type="button" class="hud-btn" id="quit-btn">🏠 처음</button>
+      </div>
+    </div>
+
+    <div id="target-word-panel">
+      <div id="meaning-box">뜻: 마법</div>
+      <div id="letter-slots"></div>
+    </div>
+
+    <div id="canvas-wrapper">
+      <canvas id="gameCanvas" width="900" height="480"></canvas>
+      <div id="clear-overlay">
+        <h2>🏆 모든 마법 주문 완성! 🏆</h2>
+        <p id="clear-summary" style="font-size:1.15rem; color:#e6e9f8;"></p>
+        <button type="button" id="restart-home-btn" style="background:#ffd166; color:#141936; border:none; border-radius:12px; padding:12px 24px; font-size:1.05rem; font-weight:900; cursor:pointer;">초기 화면으로 돌아가기</button>
+      </div>
+    </div>
+
+    <div class="controls-hint">
+      화면 터치 또는 [스페이스바 / ↑] 키로 최대 3단 점프! · 🐍 네기니(LIFE -1) · 💀 볼드모트(즉사 주문!) · 🧙‍♂️ 덤블도어(LIFE +1 하트)
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+
+  // Canvas & Ground constants (1.5x enlarged screen, GROUND_Y = 415)
+  const W = canvas.width;   // 900
+  const H = canvas.height;  // 480
+  const GROUND_Y = 415;
+
+  // Presets
+  const WORD_PRESETS = {
+    magic: [
+      { word: 'MAGIC', meaning: '마법' },
+      { word: 'WAND', meaning: '지팡이' },
+      { word: 'SPELL', meaning: '주문' },
+      { word: 'BROOM', meaning: '빗자루' },
+      { word: 'CASTLE', meaning: '성' },
+      { word: 'POTION', meaning: '물약' },
+      { word: 'DRAGON', meaning: '용' },
+      { word: 'OWL', meaning: '부엉이' },
+      { word: 'STAR', meaning: '별' },
+      { word: 'LIGHT', meaning: '빛' }
+    ],
+    elementary: [
+      { word: 'APPLE', meaning: '사과' },
+      { word: 'FRIEND', meaning: '친구' },
+      { word: 'SCHOOL', meaning: '학교' },
+      { word: 'HAPPY', meaning: '행복한' },
+      { word: 'WATER', meaning: '물' },
+      { word: 'MUSIC', meaning: '음악' },
+      { word: 'TIGER', meaning: '호랑이' },
+      { word: 'CLOUD', meaning: '구름' },
+      { word: 'DREAM', meaning: '꿈' },
+      { word: 'SMILE', meaning: '미소' }
+    ],
+    animals: [
+      { word: 'RABBIT', meaning: '토끼' },
+      { word: 'TURTLE', meaning: '거북이' },
+      { word: 'DOLPHIN', meaning: '돌고래' },
+      { word: 'FOREST', meaning: '숲' },
+      { word: 'RIVER', meaning: '강' },
+      { word: 'FLOWER', meaning: '꽃' },
+      { word: 'PLANET', meaning: '행성' },
+      { word: 'WINTER', meaning: '겨울' },
+      { word: 'SUMMER', meaning: '여름' },
+      { word: 'BREEZE', meaning: '산들바람' }
+    ]
+  };
+
+  // Difficulty Configs
+  const DIFFICULTY_CONFIG = {
+    EASY:   { maxLives: 10, speed: 4.5, gravity: 0.56, jumpPower: -12.2 },
+    NORMAL: { maxLives: 5,  speed: 5.6, gravity: 0.62, jumpPower: -12.6 },
+    HARD:   { maxLives: 3,  speed: 6.8, gravity: 0.68, jumpPower: -13.0 }
+  };
+
+  // Character Configs
+  const CHAR_CONFIG = {
+    harry:    { name: '해리 포터',   scarf1: '#ae0001', scarf2: '#eeba30', hair: '#1c1c1c', glasses: true,  jumpBonus: 0 },
+    hermione: { name: '헤르미온느', scarf1: '#ae0001', scarf2: '#eeba30', hair: '#5c3a21', glasses: false, jumpBonus: -0.5 },
+    ron:      { name: '론 위즐리',   scarf1: '#ae0001', scarf2: '#eeba30', hair: '#c84b20', glasses: false, jumpBonus: -0.25 }
+  };
+
+  // UI Elements
+  const setupScreen = document.getElementById('setup-screen');
+  const playScreen = document.getElementById('play-screen');
+  const playerNameInput = document.getElementById('player-name-input');
+  const wordChipsContainer = document.getElementById('word-chips-container');
+  const newEngInput = document.getElementById('new-eng-input');
+  const newKorInput = document.getElementById('new-kor-input');
+  const lifeDisplay = document.getElementById('life-display');
+  const scoreDisplay = document.getElementById('score-display');
+  const progressDisplay = document.getElementById('progress-display');
+  const diffBadge = document.getElementById('diff-badge');
+  const meaningBox = document.getElementById('meaning-box');
+  const letterSlots = document.getElementById('letter-slots');
+  const clearOverlay = document.getElementById('clear-overlay');
+  const clearSummary = document.getElementById('clear-summary');
+
+  // Selection State
+  let selectedChar = 'harry';
+  let selectedDiff = 'EASY';
+  let selectedCount = 5;
+  let configuredWords = [...WORD_PRESETS.magic];
+  let activePlayerName = '해리';
+
+  function renderWordChips() {
+    wordChipsContainer.innerHTML = '';
+    configuredWords.forEach((item, idx) => {
+      const chip = document.createElement('span');
+      chip.className = 'word-tag';
+      chip.innerHTML = `<span>${item.word} : ${item.meaning}</span><span class="remove-x" title="삭제">✕</span>`;
+      chip.querySelector('.remove-x').addEventListener('click', () => {
+        if (configuredWords.length <= 1) return;
+        configuredWords.splice(idx, 1);
+        renderWordChips();
+      });
+      wordChipsContainer.appendChild(chip);
+    });
+  }
+
+  function addCustomWord() {
+    const rawEng = newEngInput.value.trim().toUpperCase().replace(/[^A-Z]/g, '');
+    const rawKor = newKorInput.value.trim();
+    if (rawEng.length < 2 || !rawKor) return;
+    configuredWords.push({ word: rawEng, meaning: rawKor });
+    newEngInput.value = '';
+    newKorInput.value = '';
+    renderWordChips();
+    newEngInput.focus();
+  }
+
+  renderWordChips();
+
+  document.getElementById('add-word-btn').addEventListener('click', addCustomWord);
+  newKorInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      addCustomWord();
+    }
+  });
+  newEngInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      newKorInput.focus();
+    }
+  });
+
+  // Setup Option Listeners
+  document.querySelectorAll('#char-options .select-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#char-options .select-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedChar = btn.dataset.char;
+    });
+  });
+
+  document.querySelectorAll('#diff-options .select-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#diff-options .select-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedDiff = btn.dataset.diff;
+    });
+  });
+
+  document.querySelectorAll('#count-options .select-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#count-options .select-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedCount = parseInt(btn.dataset.count, 10);
+    });
+  });
+
+  document.querySelectorAll('.preset-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const key = chip.dataset.preset;
+      if (WORD_PRESETS[key]) {
+        configuredWords = WORD_PRESETS[key].map(w => ({ ...w }));
+        renderWordChips();
+      }
+    });
+  });
+
+  // Game Runtime State
+  let gameState = 'SETUP'; // SETUP, PLAYING, VOLDEMORT_GAMEOVER, CLEAR
+  let animFrameId = null;
+  let gameOverTimer = null;
+
+  let maxLives = 10;
+  let lives = 10;
+  let score = 0;
+  let baseSpeed = 4.5;
+  let frameCount = 0;
+  let invulnTimer = 0; // Brief invulnerability after losing 1 life
+
+  let wordPool = [];
+  let currentWordIndex = 0;
+  let currentLetterIndex = 0;
+
+  // Player
+  const player = {
+    x: 110,
+    y: GROUND_Y - 54,
+    w: 38,
+    h: 54,
+    vy: 0,
+    jumpCount: 0,
+    maxJumps: 3,
+    onGround: true,
+    fallingInPit: false
+  };
+
+  // World Entities
+  let pits = [];
+  let letters = [];
+  let particles = [];
+  let floatingTexts = [];
+  let bgStars = [];
+  let castles = [];
+
+  // Special Characters State
+  let naginiList = [];      // Crawling snakes on ground (LIFE -1)
+  let voldemort = null;     // Boss appearing max 2 times per word, shoots Avada Kedavra
+  let avadaSpells = [];     // Green instant-kill beams
+  let voldemortSpawnsInWord = 0;
+  let voldemortSpawnTriggers = []; // Letter indices when Voldemort appears in current word
+
+  let dumbledore = null;    // Appears & drops Life Orb
+  let lifeOrbs = [];        // Collectible Life +1 (capped at maxLives)
+  let dumbledoreCooldown = 0;
+
+  // Game Over Voldemort Laugh Screen State
+  let gameOverStartTime = 0;
+  const GAMEOVER_RETURN_MS = 4200; // Returns to initial screen after 4.2 seconds
+
+  // TTS Speech
+  function speakWord(text) {
+    if (!('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text.toLowerCase());
+      utter.lang = 'en-US';
+      utter.rate = 0.9;
+      window.speechSynthesis.speak(utter);
+    } catch (e) {}
+  }
+
+  function initBackground() {
+    bgStars = [];
+    for (let i = 0; i < 45; i++) {
+      bgStars.push({
+        x: Math.random() * W,
+        y: Math.random() * (GROUND_Y - 120),
+        r: Math.random() * 2 + 0.8,
+        twinkle: Math.random() * Math.PI * 2
+      });
+    }
+    castles = [
+      { x: 180, w: 90, h: 120 },
+      { x: 540, w: 110, h: 145 },
+      { x: 840, w: 80, h: 110 }
+    ];
+  }
+
+  function updateHUD() {
+    const fullHearts = '❤️'.repeat(Math.max(0, lives));
+    const emptyHearts = '🖤'.repeat(Math.max(0, maxLives - lives));
+    lifeDisplay.textContent = `${fullHearts}${emptyHearts} (${lives}/${maxLives})`;
+    scoreDisplay.textContent = `✨ 마법 점수: ${score}`;
+    progressDisplay.textContent = `📖 단어: ${Math.min(currentWordIndex, wordPool.length)} / ${wordPool.length}`;
+  }
+
+  function renderWordSlots() {
+    const currentObj = wordPool[currentWordIndex];
+    if (!currentObj) return;
+    meaningBox.textContent = `뜻: ${currentObj.meaning}`;
+    letterSlots.innerHTML = '';
+    for (let i = 0; i < currentObj.word.length; i++) {
+      const div = document.createElement('div');
+      div.className = 'letter-slot';
+      if (i < currentLetterIndex) {
+        div.classList.add('filled');
+        div.textContent = currentObj.word[i];
+      } else if (i === currentLetterIndex) {
+        div.classList.add('next');
+        div.textContent = '?';
+      } else {
+        div.textContent = '_';
+      }
+      letterSlots.appendChild(div);
+    }
+  }
+
+  function setupWordSpawns() {
+    const currentObj = wordPool[currentWordIndex];
+    if (!currentObj) return;
+    voldemortSpawnsInWord = 0;
+    voldemortSpawnTriggers = [];
+    const len = currentObj.word.length;
+    // Schedule up to 2 Voldemort appearances per word at distinct letter stages
+    if (len >= 2) {
+      const firstTrigger = Math.floor(Math.random() * Math.max(1, Math.floor(len / 2)));
+      const secondTrigger = Math.min(len - 1, firstTrigger + Math.max(1, Math.ceil(len / 2)));
+      voldemortSpawnTriggers.push(firstTrigger);
+      if (secondTrigger !== firstTrigger) {
+        voldemortSpawnTriggers.push(secondTrigger);
+      }
+    } else {
+      voldemortSpawnTriggers.push(0);
+    }
+  }
+
+  function spawnParticles(x, y, color, count = 14) {
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+      const spd = 1.5 + Math.random() * 3.8;
+      particles.push({
+        x, y,
+        vx: Math.cos(angle) * spd,
+        vy: Math.sin(angle) * spd - 1,
+        life: 28 + Math.random() * 14,
+        maxLife: 42,
+        color,
+        size: 2.5 + Math.random() * 2.5
+      });
+    }
+  }
+
+  function addFloatingText(x, y, text, color = '#ffd166') {
+    floatingTexts.push({ x, y, text, color, life: 48 });
+  }
+
+  function startGame() {
+    if (gameOverTimer) {
+      clearTimeout(gameOverTimer);
+      gameOverTimer = null;
+    }
+
+    const trimmedName = playerNameInput.value.trim();
+    activePlayerName = trimmedName || CHAR_CONFIG[selectedChar].name;
+
+    const diffCfg = DIFFICULTY_CONFIG[selectedDiff];
+    maxLives = diffCfg.maxLives;
+    lives = maxLives;
+    baseSpeed = diffCfg.speed;
+    score = 0;
+    frameCount = 0;
+    invulnTimer = 0;
+
+    const validWords = configuredWords.length > 0 ? configuredWords : WORD_PRESETS.magic;
+    const shuffled = [...validWords].sort(() => Math.random() - 0.5);
+    wordPool = [];
+    while (wordPool.length < selectedCount) {
+      wordPool.push(shuffled[wordPool.length % shuffled.length]);
+    }
+
+    currentWordIndex = 0;
+    currentLetterIndex = 0;
+
+    player.x = 110;
+    player.y = GROUND_Y - player.h;
+    player.vy = 0;
+    player.jumpCount = 0;
+    player.onGround = true;
+    player.fallingInPit = false;
+
+    pits = [];
+    letters = [];
+    particles = [];
+    floatingTexts = [];
+    naginiList = [];
+    voldemort = null;
+    avadaSpells = [];
+    dumbledore = null;
+    lifeOrbs = [];
+    dumbledoreCooldown = 260;
+
+    diffBadge.textContent = `${selectedDiff}`;
+    setupScreen.style.display = 'none';
+    clearOverlay.style.display = 'none';
+    playScreen.style.display = 'flex';
+
+    initBackground();
+    setupWordSpawns();
+    renderWordSlots();
+    updateHUD();
+    speakWord(wordPool[0].word);
+
+    gameState = 'PLAYING';
+    if (animFrameId) cancelAnimationFrame(animFrameId);
+    loop();
+  }
+
+  function returnToSetup() {
+    if (gameOverTimer) {
+      clearTimeout(gameOverTimer);
+      gameOverTimer = null;
+    }
+    gameState = 'SETUP';
+    if (animFrameId) cancelAnimationFrame(animFrameId);
+    playScreen.style.display = 'none';
+    clearOverlay.style.display = 'none';
+    setupScreen.style.display = 'flex';
+  }
+
+  function triggerVoldemortGameOver() {
+    if (gameState === 'VOLDEMORT_GAMEOVER') return;
+    gameState = 'VOLDEMORT_GAMEOVER';
+    gameOverStartTime = performance.now();
+    gameOverTimer = setTimeout(() => {
+      returnToSetup();
+    }, GAMEOVER_RETURN_MS);
+  }
+
+  function loseOneLife(reasonText, x, y) {
+    if (invulnTimer > 0 || gameState !== 'PLAYING') return;
+    lives = Math.max(0, lives - 1);
+    invulnTimer = 75; // ~1.25s grace period
+    spawnParticles(x, y, '#ff4d6d', 18);
+    addFloatingText(x, y - 20, reasonText, '#ff6b6b');
+    updateHUD();
+
+    if (lives <= 0) {
+      triggerVoldemortGameOver();
+    }
+  }
+
+  function handleJump() {
+    if (gameState !== 'PLAYING') return;
+    if (player.fallingInPit) return;
+    if (player.jumpCount < player.maxJumps) {
+      const diffCfg = DIFFICULTY_CONFIG[selectedDiff];
+      const charCfg = CHAR_CONFIG[selectedChar];
+      const boostFactor = player.jumpCount === 0 ? 1.0 : (player.jumpCount === 1 ? 0.92 : 0.86);
+      player.vy = (diffCfg.jumpPower + charCfg.jumpBonus) * boostFactor;
+      player.jumpCount++;
+      player.onGround = false;
+
+      if (player.jumpCount >= 2) {
+        spawnParticles(player.x + player.w / 2, player.y + player.h, '#72efdd', 10);
+      }
+    }
+  }
+
+  // Input Handlers
+  window.addEventListener('keydown', (e) => {
+    const tag = document.activeElement && document.activeElement.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (e.code === 'Space' || e.code === 'ArrowUp') {
+      if (gameState === 'PLAYING') {
+        e.preventDefault();
+        handleJump();
+      }
+    }
+  });
+
+  canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    handleJump();
+  });
+
+  document.getElementById('start-btn').addEventListener('click', startGame);
+  document.getElementById('quit-btn').addEventListener('click', returnToSetup);
+  document.getElementById('restart-home-btn').addEventListener('click', returnToSetup);
+  document.getElementById('speak-btn').addEventListener('click', () => {
+    if (wordPool[currentWordIndex]) speakWord(wordPool[currentWordIndex].word);
+  });
+
+  // Helper: Check if an X interval overlaps any pit (with safety margin so words NEVER appear over water!)
+  function isOverWater(x, width = 36, margin = 55) {
+    const left = x - margin;
+    const right = x + width + margin;
+    for (const pit of pits) {
+      if (right > pit.x && left < pit.x + pit.w) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // Spawners
+  function trySpawnPit() {
+    const lastPit = pits[pits.length - 1];
+    if (lastPit && lastPit.x > W - 360) return;
+
+    const newPitX = W + 40;
+    const newPitW = 85 + Math.random() * 45;
+
+    for (const lt of letters) {
+      if (lt.x + lt.w + 60 > newPitX && lt.x - 60 < newPitX + newPitW) {
+        return;
+      }
+    }
+    for (const sn of naginiList) {
+      if (sn.x + sn.w + 40 > newPitX && sn.x - 40 < newPitX + newPitW) {
+        return;
+      }
+    }
+
+    pits.push({ x: newPitX, w: newPitW });
+  }
+
+  function trySpawnLetter() {
+    const currentObj = wordPool[currentWordIndex];
+    if (!currentObj) return;
+
+    const targetChar = currentObj.word[currentLetterIndex];
+    const hasTargetOnScreen = letters.some(l => l.isTarget);
+
+    if (!hasTargetOnScreen) {
+      const spawnX = W + 30;
+      if (isOverWater(spawnX, 38, 70)) return;
+
+      const heights = [GROUND_Y - 62, GROUND_Y - 135, GROUND_Y - 205];
+      const spawnY = heights[Math.floor(Math.random() * heights.length)];
+
+      letters.push({
+        char: targetChar,
+        isTarget: true,
+        x: spawnX,
+        y: spawnY,
+        w: 36,
+        h: 36,
+        bobOffset: Math.random() * Math.PI * 2
+      });
+    } else if (letters.length < 3 && Math.random() < 0.025) {
+      const spawnX = W + 30;
+      if (isOverWater(spawnX, 36, 70)) return;
+      const tooClose = letters.some(l => Math.abs(l.x - spawnX) < 170);
+      if (tooClose) return;
+
+      const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      let decoy = alphabet[Math.floor(Math.random() * alphabet.length)];
+      if (decoy === targetChar) decoy = 'Z';
+
+      const heights = [GROUND_Y - 62, GROUND_Y - 140];
+      letters.push({
+        char: decoy,
+        isTarget: false,
+        x: spawnX,
+        y: heights[Math.floor(Math.random() * heights.length)],
+        w: 34,
+        h: 34,
+        bobOffset: Math.random() * Math.PI * 2
+      });
+    }
+  }
+
+  function trySpawnNagini() {
+    if (naginiList.length >= 2) return;
+    const spawnX = W + 25;
+    if (isOverWater(spawnX, 58, 45)) return;
+    if (naginiList.some(s => s.x > W - 280)) return;
+
+    naginiList.push({
+      x: spawnX,
+      y: GROUND_Y - 24,
+      w: 56,
+      h: 24,
+      speedOffset: 1.3 + Math.random() * 0.8,
+      slitherPhase: Math.random() * Math.PI * 2
+    });
+  }
+
+  function trySpawnVoldemort() {
+    if (voldemort !== null) return;
+    if (voldemortSpawnsInWord >= 2) return;
+    if (!voldemortSpawnTriggers.includes(currentLetterIndex)) return;
+
+    voldemortSpawnsInWord++;
+    voldemortSpawnTriggers = voldemortSpawnTriggers.filter(idx => idx !== currentLetterIndex);
+
+    voldemort = {
+      x: W + 40,
+      targetX: W - 115,
+      y: GROUND_Y - 135,
+      w: 48,
+      h: 68,
+      state: 'ENTERING',
+      timer: 0,
+      hasFired: false,
+      bobPhase: 0
+    };
+    addFloatingText(W - 160, GROUND_Y - 165, '⚡ 어둠의 마왕 등장!', '#70e000');
+  }
+
+  function trySpawnDumbledore() {
+    if (dumbledore !== null) return;
+    if (dumbledoreCooldown > 0) {
+      dumbledoreCooldown--;
+      return;
+    }
+    if (Math.random() < 0.012) {
+      dumbledore = {
+        x: W + 30,
+        y: 95,
+        w: 46,
+        h: 62,
+        vx: -3.2,
+        droppedOrb: false,
+        dropX: 430 + Math.random() * 220,
+        wavePhase: 0
+      };
+      dumbledoreCooldown = 520;
+    }
+  }
+
+  function rectIntersect(a, b) {
+    return (
+      a.x < b.x + b.w &&
+      a.x + a.w > b.x &&
+      a.y < b.y + b.h &&
+      a.y + a.h > b.y
+    );
+  }
+
+  function update() {
+    if (gameState !== 'PLAYING') return;
+    frameCount++;
+    if (invulnTimer > 0) invulnTimer--;
+
+    const diffCfg = DIFFICULTY_CONFIG[selectedDiff];
+    const currentSpeed = baseSpeed + Math.min(2.0, currentWordIndex * 0.22);
+
+    for (const s of bgStars) {
+      s.x -= currentSpeed * 0.15;
+      s.twinkle += 0.05;
+      if (s.x < 0) s.x = W;
+    }
+    for (const c of castles) {
+      c.x -= currentSpeed * 0.35;
+      if (c.x + c.w < 0) c.x = W + 120;
+    }
+
+    if (frameCount > 55 && Math.random() < 0.016) {
+      trySpawnPit();
+    }
+    trySpawnLetter();
+    if (frameCount > 80 && Math.random() < 0.013) {
+      trySpawnNagini();
+    }
+    trySpawnVoldemort();
+    trySpawnDumbledore();
+
+    for (let i = pits.length - 1; i >= 0; i--) {
+      pits[i].x -= currentSpeed;
+      if (pits[i].x + pits[i].w < -50) {
+        pits.splice(i, 1);
+      }
+    }
+
+    player.vy += diffCfg.gravity;
+    player.y += player.vy;
+
+    const playerFootCenterX = player.x + player.w * 0.5;
+    let overPit = null;
+    for (const pit of pits) {
+      if (playerFootCenterX > pit.x + 8 && playerFootCenterX < pit.x + pit.w - 8) {
+        overPit = pit;
+        break;
+      }
+    }
+
+    if (overPit && player.y + player.h >= GROUND_Y - 2) {
+      player.onGround = false;
+      player.fallingInPit = true;
+    } else if (!player.fallingInPit && player.y + player.h >= GROUND_Y) {
+      player.y = GROUND_Y - player.h;
+      player.vy = 0;
+      player.onGround = true;
+      player.jumpCount = 0;
+    }
+
+    if (player.y > H + 10) {
+      player.y = GROUND_Y - player.h - 90;
+      player.vy = 0;
+      player.jumpCount = 1;
+      player.fallingInPit = false;
+      pits = pits.filter(p => p.x + p.w < player.x - 40 || p.x > player.x + 180);
+      loseOneLife('💧 물에 빠졌다! LIFE -1', player.x + 20, GROUND_Y - 40);
+      if (gameState !== 'PLAYING') return;
+    }
+
+    for (let i = letters.length - 1; i >= 0; i--) {
+      const lt = letters[i];
+      lt.x -= currentSpeed;
+      lt.bobOffset += 0.08;
+
+      if (isOverWater(lt.x, lt.w, 30)) {
+        letters.splice(i, 1);
+        continue;
+      }
+
+      const hitBox = { x: lt.x, y: lt.y + Math.sin(lt.bobOffset) * 5, w: lt.w, h: lt.h };
+      if (rectIntersect(player, hitBox)) {
+        const currentObj = wordPool[currentWordIndex];
+        if (lt.isTarget && currentObj && lt.char === currentObj.word[currentLetterIndex]) {
+          score += 100;
+          currentLetterIndex++;
+          spawnParticles(lt.x + 18, lt.y + 18, '#ffd166', 16);
+          addFloatingText(lt.x, lt.y - 10, `+${lt.char}!`, '#ffd166');
+          letters.splice(i, 1);
+
+          if (currentLetterIndex >= currentObj.word.length) {
+            score += 300;
+            speakWord(currentObj.word);
+            addFloatingText(player.x + 30, player.y - 35, `✨ ${currentObj.word} 완성! +300`, '#72efdd');
+            currentWordIndex++;
+            currentLetterIndex = 0;
+            letters = [];
+
+            if (currentWordIndex >= wordPool.length) {
+              updateHUD();
+              gameState = 'CLEAR';
+              clearSummary.textContent = `${activePlayerName}님의 최종 마법 점수: ${score}점 · 남은 LIFE: ${lives}/${maxLives}`;
+              clearOverlay.style.display = 'flex';
+              return;
+            } else {
+              setupWordSpawns();
+              renderWordSlots();
+            }
+          } else {
+            renderWordSlots();
+          }
+          updateHUD();
+        } else if (!lt.isTarget) {
+          score = Math.max(0, score - 20);
+          spawnParticles(lt.x + 18, lt.y + 18, '#ff758f', 8);
+          addFloatingText(lt.x, lt.y - 10, '다른 알파벳!', '#ff8fa3');
+          letters.splice(i, 1);
+          updateHUD();
+        }
+        continue;
+      }
+
+      if (lt.x + lt.w < -40) {
+        letters.splice(i, 1);
+      }
+    }
+
+    for (let i = naginiList.length - 1; i >= 0; i--) {
+      const sn = naginiList[i];
+      sn.x -= (currentSpeed + sn.speedOffset);
+      sn.slitherPhase += 0.18;
+
+      if (isOverWater(sn.x, sn.w, 6)) {
+        naginiList.splice(i, 1);
+        continue;
+      }
+
+      const snHitbox = { x: sn.x + 6, y: sn.y + 4, w: sn.w - 12, h: sn.h - 4 };
+      if (rectIntersect(player, snHitbox)) {
+        naginiList.splice(i, 1);
+        loseOneLife('🐍 네기니에게 물렸다! LIFE -1', player.x + 20, player.y);
+        if (gameState !== 'PLAYING') return;
+        continue;
+      }
+
+      if (sn.x + sn.w < -50) {
+        naginiList.splice(i, 1);
+      }
+    }
+
+    if (voldemort) {
+      voldemort.timer++;
+      voldemort.bobPhase += 0.08;
+
+      if (voldemort.state === 'ENTERING') {
+        voldemort.x += (voldemort.targetX - voldemort.x) * 0.12;
+        if (Math.abs(voldemort.x - voldemort.targetX) < 4) {
+          voldemort.state = 'CASTING';
+          voldemort.timer = 0;
+        }
+      } else if (voldemort.state === 'CASTING') {
+        if (voldemort.timer === 35 && !voldemort.hasFired) {
+          voldemort.hasFired = true;
+          const spellY = Math.min(GROUND_Y - 38, Math.max(GROUND_Y - 150, player.y + 16));
+          avadaSpells.push({
+            x: voldemort.x - 20,
+            y: spellY,
+            w: 64,
+            h: 16,
+            vx: -(currentSpeed + 4.4)
+          });
+          addFloatingText(voldemort.x - 70, voldemort.y - 16, '💀 아브다카다브라!', '#70e000');
+          spawnParticles(voldemort.x - 10, spellY + 8, '#70e000', 14);
+        }
+        if (voldemort.timer > 75) {
+          voldemort.state = 'LEAVING';
+        }
+      } else if (voldemort.state === 'LEAVING') {
+        voldemort.x += 6.5;
+        if (voldemort.x > W + 80) {
+          voldemort = null;
+        }
+      }
+    }
+
+    for (let i = avadaSpells.length - 1; i >= 0; i--) {
+      const sp = avadaSpells[i];
+      sp.x += sp.vx;
+      if (Math.random() < 0.6) {
+        particles.push({
+          x: sp.x + sp.w,
+          y: sp.y + sp.h / 2,
+          vx: 1.5,
+          vy: (Math.random() - 0.5) * 2,
+          life: 16,
+          maxLife: 16,
+          color: '#70e000',
+          size: 3
+        });
+      }
+
+      const spellHitbox = { x: sp.x + 6, y: sp.y + 3, w: sp.w - 12, h: sp.h - 6 };
+      if (rectIntersect(player, spellHitbox)) {
+        lives = 0;
+        updateHUD();
+        triggerVoldemortGameOver();
+        return;
+      }
+
+      if (sp.x + sp.w < -60) {
+        avadaSpells.splice(i, 1);
+      }
+    }
+
+    if (dumbledore) {
+      dumbledore.x += dumbledore.vx;
+      dumbledore.wavePhase += 0.08;
+
+      if (!dumbledore.droppedOrb && dumbledore.x <= dumbledore.dropX) {
+        dumbledore.droppedOrb = true;
+        let dropX = dumbledore.x;
+        if (isOverWater(dropX, 34, 40)) {
+          dropX = Math.max(220, dropX - 110);
+        }
+        lifeOrbs.push({
+          x: dropX,
+          y: dumbledore.y + 40,
+          targetY: GROUND_Y - 46,
+          w: 32,
+          h: 32,
+          vy: 2.2,
+          pulse: 0
+        });
+        addFloatingText(dumbledore.x, dumbledore.y - 12, '🧙‍♂️ 생명의 빛을 받아라!', '#ff9ebb');
+      }
+
+      if (dumbledore.x + dumbledore.w < -60) {
+        dumbledore = null;
+      }
+    }
+
+    for (let i = lifeOrbs.length - 1; i >= 0; i--) {
+      const orb = lifeOrbs[i];
+      orb.x -= currentSpeed * 0.85;
+      orb.pulse += 0.12;
+      if (orb.y < orb.targetY) {
+        orb.y = Math.min(orb.targetY, orb.y + orb.vy);
+      }
+
+      if (rectIntersect(player, orb)) {
+        if (lives < maxLives) {
+          lives = Math.min(maxLives, lives + 1);
+          addFloatingText(orb.x, orb.y - 15, '💖 LIFE +1!', '#ff4d6d');
+        } else {
+          score += 200;
+          addFloatingText(orb.x, orb.y - 15, '💖 MAX LIFE! 보너스 +200', '#ffd166');
+        }
+        spawnParticles(orb.x + 16, orb.y + 16, '#ff4d6d', 18);
+        updateHUD();
+        lifeOrbs.splice(i, 1);
+        continue;
+      }
+
+      if (orb.x + orb.w < -40) {
+        lifeOrbs.splice(i, 1);
+      }
+    }
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.life--;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+
+    for (let i = floatingTexts.length - 1; i >= 0; i--) {
+      const ft = floatingTexts[i];
+      ft.y -= 0.9;
+      ft.life--;
+      if (ft.life <= 0) floatingTexts.splice(i, 1);
+    }
+  }
+
+  function drawBackground() {
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+    skyGrad.addColorStop(0, '#0b0e24');
+    skyGrad.addColorStop(1, '#1d2552');
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, W, GROUND_Y);
+
+    ctx.save();
+    ctx.fillStyle = '#fff3b0';
+    ctx.shadowColor = '#ffd166';
+    ctx.shadowBlur = 24;
+    ctx.beginPath();
+    ctx.arc(780, 75, 32, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    for (const s of bgStars) {
+      const alpha = 0.4 + 0.6 * Math.abs(Math.sin(s.twinkle));
+      ctx.fillStyle = `rgba(255, 248, 214, ${alpha})`;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = '#131838';
+    for (const c of castles) {
+      ctx.fillRect(c.x, GROUND_Y - c.h, c.w, c.h);
+      ctx.fillRect(c.x + 10, GROUND_Y - c.h - 28, 22, 28);
+      ctx.fillRect(c.x + c.w - 32, GROUND_Y - c.h - 34, 22, 34);
+      ctx.beginPath();
+      ctx.moveTo(c.x + 8, GROUND_Y - c.h - 28);
+      ctx.lineTo(c.x + 21, GROUND_Y - c.h - 52);
+      ctx.lineTo(c.x + 34, GROUND_Y - c.h - 28);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(c.x + c.w - 34, GROUND_Y - c.h - 34);
+      ctx.lineTo(c.x + c.w - 21, GROUND_Y - c.h - 60);
+      ctx.lineTo(c.x + c.w - 8, GROUND_Y - c.h - 34);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(255, 214, 102, 0.45)';
+      ctx.fillRect(c.x + 18, GROUND_Y - c.h - 16, 6, 10);
+      ctx.fillRect(c.x + c.w - 24, GROUND_Y - c.h - 20, 6, 10);
+      ctx.fillStyle = '#131838';
+    }
+  }
+
+  function drawGroundAndPits() {
+    ctx.fillStyle = '#252c4a';
+    ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+
+    ctx.fillStyle = '#3f4c7a';
+    ctx.fillRect(0, GROUND_Y, W, 8);
+
+    for (const pit of pits) {
+      ctx.fillStyle = '#090d1f';
+      ctx.fillRect(pit.x, GROUND_Y, pit.w, H - GROUND_Y);
+
+      const waterTop = GROUND_Y + 14;
+      const waterGrad = ctx.createLinearGradient(0, waterTop, 0, H);
+      waterGrad.addColorStop(0, '#00b4d8');
+      waterGrad.addColorStop(1, '#03045e');
+      ctx.fillStyle = waterGrad;
+      ctx.fillRect(pit.x, waterTop, pit.w, H - waterTop);
+
+      ctx.strokeStyle = '#90e0ef';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let wx = pit.x + 4; wx < pit.x + pit.w - 4; wx += 14) {
+        const wy = waterTop + Math.sin(frameCount * 0.15 + wx * 0.2) * 2.5;
+        ctx.moveTo(wx, wy);
+        ctx.lineTo(wx + 8, wy);
+      }
+      ctx.stroke();
+    }
+  }
+
+  function drawPlayer() {
+    if (invulnTimer > 0 && Math.floor(invulnTimer / 5) % 2 === 0) return;
+
+    const cfg = CHAR_CONFIG[selectedChar];
+    const px = player.x;
+    const py = player.y;
+
+    ctx.save();
+
+    // Floating Name Tag above Character
+    const labelText = activePlayerName;
+    ctx.font = '800 13px "Noto Sans KR", sans-serif';
+    const textWidth = ctx.measureText(labelText).width;
+    const badgeW = textWidth + 16;
+    const badgeH = 21;
+    const badgeX = px + player.w / 2 - badgeW / 2;
+    const badgeY = py - 28;
+
+    ctx.fillStyle = 'rgba(12, 16, 38, 0.85)';
+    ctx.strokeStyle = '#ffd166';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.roundRect(badgeX, badgeY, badgeW, badgeH, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffd166';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(labelText, px + player.w / 2, badgeY + badgeH / 2 + 0.5);
+
+    // Cape
+    ctx.fillStyle = '#181a24';
+    ctx.beginPath();
+    ctx.moveTo(px + 8, py + 22);
+    ctx.lineTo(px - 6, py + 48);
+    ctx.lineTo(px + 32, py + 48);
+    ctx.lineTo(px + 28, py + 22);
+    ctx.closePath();
+    ctx.fill();
+
+    // Scarf
+    ctx.fillStyle = cfg.scarf1;
+    ctx.fillRect(px + 8, py + 22, 22, 6);
+    ctx.fillStyle = cfg.scarf2;
+    ctx.fillRect(px + 13, py + 22, 5, 6);
+    ctx.fillRect(px + 22, py + 22, 5, 6);
+
+    // Head
+    ctx.fillStyle = '#ffddb3';
+    ctx.beginPath();
+    ctx.arc(px + 19, py + 13, 11, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Hair
+    ctx.fillStyle = cfg.hair;
+    ctx.beginPath();
+    ctx.arc(px + 19, py + 10, 11.5, Math.PI, Math.PI * 2);
+    ctx.fill();
+
+    // Glasses for Harry
+    if (cfg.glasses) {
+      ctx.strokeStyle = '#111';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(px + 22, py + 13, 3.5, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Wand & Glowing Tip
+    ctx.strokeStyle = '#8d5524';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(px + 28, py + 32);
+    ctx.lineTo(px + 44, py + 24);
+    ctx.stroke();
+
+    ctx.fillStyle = '#fff3b0';
+    ctx.shadowColor = '#ffd166';
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.arc(px + 45, py + 23, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawLetters() {
+    for (const lt of letters) {
+      const drawY = lt.y + Math.sin(lt.bobOffset) * 5;
+      ctx.save();
+      if (lt.isTarget) {
+        ctx.fillStyle = '#ffd166';
+        ctx.shadowColor = '#ffd166';
+        ctx.shadowBlur = 14;
+        ctx.strokeStyle = '#ffffff';
+      } else {
+        ctx.fillStyle = '#33417a';
+        ctx.strokeStyle = '#7b8cde';
+      }
+      ctx.lineWidth = 2;
+
+      ctx.beginPath();
+      ctx.roundRect(lt.x, drawY, lt.w, lt.h, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = lt.isTarget ? '#141936' : '#e6e9f8';
+      ctx.font = '900 20px "Noto Sans KR", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(lt.char, lt.x + lt.w / 2, drawY + lt.h / 2 + 1);
+      ctx.restore();
+    }
+  }
+
+  function drawNagini() {
+    for (const sn of naginiList) {
+      ctx.save();
+      ctx.strokeStyle = '#2b9348';
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (let ox = 0; ox <= sn.w - 10; ox += 8) {
+        const sy = sn.y + 14 + Math.sin(sn.slitherPhase + ox * 0.25) * 5;
+        if (ox === 0) ctx.moveTo(sn.x + ox, sy);
+        else ctx.lineTo(sn.x + ox, sy);
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = '#80b918';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.fillStyle = '#1b4332';
+      ctx.beginPath();
+      ctx.ellipse(sn.x + 6, sn.y + 12, 9, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffea00';
+      ctx.beginPath();
+      ctx.arc(sn.x + 4, sn.y + 10, 2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#ff0a54';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(sn.x - 2, sn.y + 13);
+      ctx.lineTo(sn.x - 10, sn.y + 11);
+      ctx.moveTo(sn.x - 2, sn.y + 13);
+      ctx.lineTo(sn.x - 10, sn.y + 16);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+  }
+
+  function drawVoldemortAndSpells() {
+    if (voldemort) {
+      const vx = voldemort.x;
+      const vy = voldemort.y + Math.sin(voldemort.bobPhase) * 6;
+      ctx.save();
+
+      ctx.fillStyle = '#111618';
+      ctx.beginPath();
+      ctx.moveTo(vx + 24, vy + 18);
+      ctx.lineTo(vx + 2, vy + 68);
+      ctx.lineTo(vx + 46, vy + 68);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#d8e2dc';
+      ctx.beginPath();
+      ctx.arc(vx + 24, vy + 13, 12, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#e63946';
+      ctx.beginPath();
+      ctx.arc(vx + 19, vy + 12, 2.2, 0, Math.PI * 2);
+      ctx.arc(vx + 27, vy + 12, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#555';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(vx + 22, vy + 15);
+      ctx.lineTo(vx + 22, vy + 17);
+      ctx.moveTo(vx + 24, vy + 15);
+      ctx.lineTo(vx + 24, vy + 17);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#ede0d4';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(vx + 10, vy + 34);
+      ctx.lineTo(vx - 14, vy + 28);
+      ctx.stroke();
+
+      ctx.fillStyle = '#70e000';
+      ctx.shadowColor = '#70e000';
+      ctx.shadowBlur = 16;
+      ctx.beginPath();
+      ctx.arc(vx - 16, vy + 28, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    for (const sp of avadaSpells) {
+      ctx.save();
+      ctx.fillStyle = '#70e000';
+      ctx.shadowColor = '#38b000';
+      ctx.shadowBlur = 18;
+      ctx.beginPath();
+      ctx.roundRect(sp.x, sp.y, sp.w, sp.h, 8);
+      ctx.fill();
+
+      ctx.fillStyle = '#e9ffdb';
+      ctx.fillRect(sp.x + 6, sp.y + 5, sp.w - 12, sp.h - 10);
+
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#ccff33';
+      ctx.font = 'bold 12px "Noto Sans KR", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('아브다카다브라!', sp.x + sp.w / 2, sp.y - 6);
+      ctx.restore();
+    }
+  }
+
+  function drawDumbledoreAndOrbs() {
+    if (dumbledore) {
+      const dx = dumbledore.x;
+      const dy = dumbledore.y + Math.sin(dumbledore.wavePhase) * 6;
+      ctx.save();
+
+      ctx.fillStyle = '#5a189a';
+      ctx.beginPath();
+      ctx.moveTo(dx + 23, dy + 18);
+      ctx.lineTo(dx + 4, dy + 62);
+      ctx.lineTo(dx + 42, dy + 62);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#ffddb3';
+      ctx.beginPath();
+      ctx.arc(dx + 23, dy + 14, 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#f8f9fa';
+      ctx.beginPath();
+      ctx.moveTo(dx + 14, dy + 18);
+      ctx.lineTo(dx + 23, dy + 44);
+      ctx.lineTo(dx + 32, dy + 18);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#3c096c';
+      ctx.beginPath();
+      ctx.moveTo(dx + 8, dy + 8);
+      ctx.lineTo(dx + 23, dy - 16);
+      ctx.lineTo(dx + 38, dy + 8);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    for (const orb of lifeOrbs) {
+      const scale = 1 + Math.sin(orb.pulse) * 0.1;
+      ctx.save();
+      ctx.translate(orb.x + orb.w / 2, orb.y + orb.h / 2);
+      ctx.scale(scale, scale);
+
+      ctx.fillStyle = 'rgba(255, 77, 109, 0.25)';
+      ctx.beginPath();
+      ctx.arc(0, 0, 20, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.font = '24px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('❤️', 0, 1);
+      ctx.restore();
+    }
+  }
+
+  function drawParticlesAndTexts() {
+    for (const p of particles) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    for (const ft of floatingTexts) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, ft.life / 20);
+      ctx.fillStyle = ft.color;
+      ctx.font = '900 16px "Noto Sans KR", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(ft.text, ft.x, ft.y);
+      ctx.restore();
+    }
+  }
+
+  function drawVoldemortGameOverScreen() {
+    const elapsed = performance.now() - gameOverStartTime;
+    const t = elapsed * 0.015;
+    const shakeX = Math.sin(t * 2.5) * 5;
+    const laughBounce = Math.abs(Math.sin(t)) * 12;
+
+    const grad = ctx.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, W * 0.65);
+    grad.addColorStop(0, '#1b3a13');
+    grad.addColorStop(1, '#050806');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = 'rgba(112, 224, 0, 0.35)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(140, 0); ctx.lineTo(180, 130); ctx.lineTo(130, 220); ctx.lineTo(190, 360);
+    ctx.moveTo(760, 0); ctx.lineTo(720, 140); ctx.lineTo(770, 240); ctx.lineTo(710, 380);
+    ctx.stroke();
+
+    const cx = W / 2 + shakeX;
+    const cy = H / 2 - 25;
+
+    ctx.save();
+    ctx.fillStyle = '#0d1310';
+    ctx.beginPath();
+    ctx.moveTo(cx - 110, H);
+    ctx.quadraticCurveTo(cx - 80, cy + 40, cx, cy + 35);
+    ctx.quadraticCurveTo(cx + 80, cy + 40, cx + 110, H);
+    ctx.fill();
+
+    ctx.fillStyle = '#dce5df';
+    ctx.shadowColor = '#70e000';
+    ctx.shadowBlur = 28;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy - 15 - laughBounce * 0.3, 62, 76, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    ctx.strokeStyle = '#7f8c8d';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(cx - 38, cy - 34); ctx.lineTo(cx - 10, cy - 24);
+    ctx.moveTo(cx + 38, cy - 34); ctx.lineTo(cx + 10, cy - 24);
+    ctx.stroke();
+
+    ctx.fillStyle = '#e63946';
+    ctx.shadowColor = '#ff0000';
+    ctx.shadowBlur = 14;
+    ctx.beginPath();
+    ctx.ellipse(cx - 24, cy - 20, 11, 6, 0.15, 0, Math.PI * 2);
+    ctx.ellipse(cx + 24, cy - 20, 11, 6, -0.15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    ctx.strokeStyle = '#2b2d42';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(cx - 6, cy - 4); ctx.lineTo(cx - 4, cy + 8);
+    ctx.moveTo(cx + 6, cy - 4); ctx.lineTo(cx + 4, cy + 8);
+    ctx.stroke();
+
+    const mouthOpen = 14 + laughBounce;
+    ctx.fillStyle = '#1d0508';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 28, 34, mouthOpen, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#f1faee';
+    for (let tx = -24; tx <= 24; tx += 12) {
+      ctx.fillRect(cx + tx - 3, cy + 28 - mouthOpen + 1, 6, 6);
+    }
+
+    ctx.fillStyle = '#9ef01a';
+    ctx.font = '900 28px "Noto Sans KR", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('크하하하하!!', cx - 150, cy - 55 - laughBounce);
+    ctx.fillText('아브다카다브라!', cx + 165, cy - 35 + laughBounce);
+
+    ctx.fillStyle = '#ff4d6d';
+    ctx.font = '900 42px "Cinzel", "Noto Sans KR", serif';
+    ctx.fillText('GAME OVER', W / 2, H - 88);
+
+    const remainingSec = Math.max(0, Math.ceil((GAMEOVER_RETURN_MS - elapsed) / 1000));
+    ctx.fillStyle = '#e9ffdb';
+    ctx.font = '700 18px "Noto Sans KR", sans-serif';
+    ctx.fillText(`잠시 후 초기 화면으로 돌아갑니다... (${remainingSec}초)`, W / 2, H - 45);
+    ctx.restore();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    if (gameState === 'VOLDEMORT_GAMEOVER') {
+      drawVoldemortGameOverScreen();
+      return;
+    }
+
+    drawBackground();
+    drawGroundAndPits();
+    drawLetters();
+    drawNagini();
+    drawVoldemortAndSpells();
+    drawDumbledoreAndOrbs();
+    drawPlayer();
+    drawParticlesAndTexts();
+  }
+
+  function loop() {
+    update();
+    draw();
+    if (gameState === 'PLAYING' || gameState === 'VOLDEMORT_GAMEOVER') {
+      animFrameId = requestAnimationFrame(loop);
+    }
+  }
+})();
+</script>
+</body>
+</html>
